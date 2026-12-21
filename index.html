@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-theme="light">
+<html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -144,27 +144,10 @@
     transition: color .15s, background .15s;
   }
   .nav-pills a:hover { color: var(--fg); background: var(--tile-soft); }
-  .theme-btn {
-    appearance: none;
-    border: 1px solid var(--line);
-    background: var(--tile-soft);
-    color: var(--fg);
-    font-family: var(--sans);
-    font-size: .78rem;
-    font-weight: 500;
-    padding: 7px 12px;
-    border-radius: 999px;
-    cursor: pointer;
-    margin-left: 6px;
-    white-space: nowrap;
-    transition: border-color .15s, color .15s, background .15s;
-  }
-  .theme-btn:hover { border-color: var(--accent); color: var(--accent-ink); }
   @media (max-width: 600px) {
     .topbar { padding-left: 14px; }
     .brand small { display: none; }
     .nav-pills a { padding: 6px 8px; font-size: .8rem; }
-    .theme-btn { padding: 6px 9px; font-size: .74rem; margin-left: 2px; }
   }
 
   /* bento core */
@@ -611,7 +594,6 @@
     <a href="#projects">프로젝트</a>
     <a href="#poems">시</a>
     <a href="#about">소개</a>
-    <button type="button" class="theme-btn" id="themeBtn" aria-label="테마 전환">다크</button>
   </nav>
 </header>
 
@@ -875,17 +857,6 @@
 </main>
 
 <script>
-const root = document.documentElement;
-const themeBtn = document.getElementById('themeBtn');
-function setTheme(t) {
-  root.dataset.theme = t;
-  themeBtn.textContent = t === 'dark' ? '라이트' : '다크';
-  themeBtn.setAttribute('aria-label', t === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환');
-}
-/* 기본 화면은 항상 산뜻한 라이트 모드로 시작하고, 토글은 현재 세션에서만 적용 */
-setTheme('light');
-themeBtn.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
-
 const POEMS = [{"slug": null, "title": "Go, Around!", "date": "2026-12-12", "source": "https://blog.naver.com/thistooshallpass325/224513907779", "lines": ["당신을 그리던 나의 마음을 고이 접어", "종이비행기 위에 떠나보내네", "", "저 높이 떠가는 비행기 위 그 마음은", "한껏 들떠 높고 가벼워 보이지만", "", "당신이 헤아릴 수 없는 무게들로", "이내 땅으로 곤두박질치네", "", "아아 우리는 몇 번이고 다시 던질 수 있다네", "영영 닿을 수 없는 당신이기에"]}, {"slug": null, "title": "홀로서기", "date": "2026-07-15", "source": "https://blog.naver.com/thistooshallpass325/224347209980", "lines": ["애써 감추고 숨기는 것만이 능사가 아니었다", "너무 늦게 깨달았던가", "단절된 세상과 나 사이의 괴리감은 나를 삼켜버렸고", "지지하고 설 대지조차 없는 이곳은", "꺾여왔던 나의 울분을 토해내기엔", "너무나도 공허했다", "", "홀로 선다는 건", "아무런 표현도 하지 못하고", "이렇게 내면을 썩히는 일이었던가", "아아", "나라는 괴물에게 내 자신의 영혼조차 잡아먹힌 지금", "나는 벗어날 수 있을까", "", "이렇게도 나약한 나였던가"]}, {"slug": null, "title": "회고", "date": "2026-01-21", "source": "https://blog.naver.com/thistooshallpass325/224154560217", "lines": ["너는 의연한 모습으로 나를 맞이했지만, 이기적인 내 감정은", "좀처럼 숨겨지질 않았다", "", "당황함과 불안함과 미안함이 한데 모여 턱 끝까지 차올랐지만", "그저 웃어보이며 그렇게 또 함축의 언어로 무마하려 한 내 모습은", "참으로 볼품 없었다", "", "애써 덤덤한 척 감정들을 억누르던 익숙한 너의 모습은", "그럴 수밖에 없던 그간의 세월들을", "어색한 침묵 속에 나지막이 읆조리고 있었다", "", "네가 진 그 무게들을 이루 헤아릴 수 없다는 위선은", "", "헤아릴 시도조차 하지 않은 자가 뱉어선 안될", "자격조차 없는 자기합리화일 뿐이었다", "", "네가 진 무게를 덜어줄 마음조차 준비하지 않은", "어리석은 자의 비겁한 변명일 뿐이었다"]}, {"slug": null, "title": "가면", "date": "2025-11-22", "source": "https://blog.naver.com/thistooshallpass325/224084079099", "lines": ["찬란할 것만 같았고", "영원할 것만 같았던", "", "훗날을 미처 내다보지 못한", "마냥 어렸던 나의 마음은", "", "서툴리도 또 당신을 떠나보내", "내게 족쇄 채워 옥죄여온다", "", "달랠 수 없이 사무친 그 감정들을", "그렇게도 뼈저린 그 후회들을", "", "내 고요한 절규들로", "", "애써 덤덤한 척", "또 이렇게, 오늘도"]}, {"slug": null, "title": "신호등", "date": "2025-06-28", "source": "https://blog.naver.com/thistooshallpass325/223914220583", "lines": ["벅차오른 감정들은", "헤아려지지 못해 공허 속에 떠돌고", "", "혼란스러운 감정을 애써 다스려", "우리의 앞날을 비췄건만", "", "내가 비춘 초록이", "우리의 주황이 되어", "", "다가설 수 없는 빨강으로", "너와 나의 마지막을 매듭짓는다"]}, {"slug": null, "title": "촛불", "date": "2024-10-28", "source": "https://blog.naver.com/thistooshallpass325/223637081609", "lines": ["누군가는", "아주 작은 촛불 하나에", "모든 것을 담은 소원을 빈다", "", "누군가는", "라이터로 붙인 담뱃불에", "웃기도, 울기도 한다", "", "단지 당신에겐", "그저 한낱 작은 촛불이었을지라도", "", "그 불이", "장작과도 같은 내게 옮겨붙은 순간", "", "당신은 나의 태양이 되어", "나라는 행성을 감싸주었다"]}, {"slug": null, "title": "봄꽃", "date": "2024-10-28", "source": "https://blog.naver.com/thistooshallpass325/223637082205", "lines": ["가장 예쁜 모습을 위해", "준비하던 내 모습을", "아마 당신은 모르겠지", "", "지나치는 사람들 사이", "손꼽아 당신을 기다린 내가", "무심히도 스쳐 지나간", "당신이란 가을 바람에", "", "이렇게 무너질 줄은"]}, {"slug": null, "title": "성냥과 성냥갑", "date": "2024-10-28", "source": "https://blog.naver.com/thistooshallpass325/223637083391", "lines": ["이별을 미리 정해 만난다면", "그 누가 사랑을 하겠는가", "", "한 치 앞도 모르는 암흑 속에서", "결국 보게 된 불꽃", "", "아아 검게 타오르는 영원한 불꽃이여", "오늘 나는 당신의 손짓에", "", "눈 멀고 불타", "검은 잿덩이가 되어", "", "그렇게도 자연스레", "한 치 앞도 몰랐던 암흑 속으로", "다시 돌아가"]}];
 let idx = 0;
 const listEl = document.getElementById('poemList');
