@@ -208,7 +208,7 @@ body{
       <button type="submit" class="conn-save">저장 · 연결</button>
       <button type="button" id="connClear" class="conn-clear">해제</button>
     </form>
-    <div class="conn-hint" id="connMsg">터널 주소가 바뀌면 새 주소를 붙여 넣고 저장하세요. 주소는 이 브라우저에만 저장됩니다.</div>
+    <div class="conn-hint" id="connMsg">주소는 endpoint.json에서 자동으로 불러옵니다. 직접 입력은 커스텀 테스트용이며 이 브라우저에만 저장됩니다.</div>
   </section>
 
   <section class="card empty" id="emptyState" hidden>
@@ -307,6 +307,8 @@ body{
   var paused = false;
   var fetching = false;
   var API_KEY = "pi_dash_api_url";
+  var ENDPOINT_FILE = "./endpoint.json";
+  var endpointLastCheck = 0;
   var baseUrl = "";
 
   var SVC = [
@@ -659,6 +661,30 @@ body{
     } catch (e) { /* 저장소를 쓸 수 없으면 이번 세션에서만 유지 */ }
   }
 
+  /* GitHub Pages의 dash/endpoint.json에서 최신 터널 주소를 읽는다 (실패하면 null) */
+  function fetchEndpoint(){
+    return fetch(ENDPOINT_FILE + "?t=" + Date.now(), { cache: "no-store" })
+      .then(function(res){
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function(j){
+        var v = normalizeBase(j && j.api);
+        return v || null;
+      })
+      .catch(function(){ return null; });
+  }
+
+  /* 연결이 끊겼거나 탭으로 돌아왔을 때 endpoint.json을 다시 확인해 새 주소로 자동 전환 */
+  function refreshFromEndpoint(){
+    var now = Date.now();
+    if (now - endpointLastCheck < 20000) return;
+    endpointLastCheck = now;
+    fetchEndpoint().then(function(v){
+      if (v && v !== baseUrl) applyBase(v, "endpoint");
+    });
+  }
+
   function setConnOpen(open){
     var bar = $("connBar");
     bar.hidden = !open;
@@ -694,7 +720,7 @@ body{
     $("fHost").textContent = "--"; $("fKernel").textContent = "--"; $("fUptime").textContent = "--"; $("fLoad").textContent = "--"; $("fTs").textContent = "--";
   }
 
-  function applyBase(next){
+  function applyBase(next, source){
     baseUrl = normalizeBase(next);
     writeStored(baseUrl);
     $("connInput").value = baseUrl;
@@ -703,6 +729,10 @@ body{
     if (baseUrl){
       showEmpty(false);
       setConnOpen(false);
+      if (source === "endpoint") setConnMsg("endpoint.json에서 자동 연결됨 · " + baseUrl, "ok");
+      else if (source === "query") setConnMsg("주소 파라미터(?api=)로 연결됨 · " + baseUrl, "ok");
+      else if (source === "local") setConnMsg("저장된 주소로 연결됨 · " + baseUrl, "");
+      else if (source === "manual") setConnMsg("직접 입력한 주소로 연결됨 · " + baseUrl, "ok");
       setLive(paused ? "paused" : "live");
       fetchStats();
       restartTimer();
@@ -734,6 +764,7 @@ body{
       })
       .catch(function(){
         setLive("offline");
+        refreshFromEndpoint();
       })
       .then(function(){
         fetching = false;
@@ -791,11 +822,12 @@ body{
       setConnMsg("주소를 입력해 주세요. 예: https://내-라파4-주소", "err");
       return;
     }
-    applyBase(v);
+    applyBase(v, "manual");
   });
 
   $("connClear").addEventListener("click", function(){
     $("connInput").value = "";
+    endpointLastCheck = Date.now();
     applyBase("");
   });
 
@@ -806,8 +838,10 @@ body{
   });
 
   document.addEventListener("visibilitychange", function(){
-    if (!document.hidden && !paused && baseUrl){
-      fetchStats();
+    if (!document.hidden){
+      if (!paused && baseUrl) fetchStats();
+      endpointLastCheck = 0;
+      refreshFromEndpoint();
     }
   });
 
@@ -815,36 +849,49 @@ body{
   renderServices({});
   setLive("idle");
 
-  var bootBase = "";
-  try {
-    var params = new URLSearchParams(window.location.search);
-    var qApi = params.get("api");
-    if (qApi !== null){
-      var qNorm = normalizeBase(qApi);
-      if (qNorm){
-        bootBase = qNorm;
-        writeStored(qNorm);
+  function boot(){
+    var qNorm = "";
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var qApi = params.get("api");
+      if (qApi !== null){
+        qNorm = normalizeBase(qApi);
+        params.delete("api");
+        var rest = params.toString();
+        try {
+          window.history.replaceState(null, "", window.location.pathname + (rest ? "?" + rest : "") + window.location.hash);
+        } catch (e) { /* history를 못 바꿔도 동작에는 지장 없음 */ }
       }
-      params.delete("api");
-      var rest = params.toString();
-      try {
-        window.history.replaceState(null, "", window.location.pathname + (rest ? "?" + rest : "") + window.location.hash);
-      } catch (e) { /* history를 못 바꿔도 동작에는 지장 없음 */ }
-    } else {
-      bootBase = readStored();
+    } catch (e){ qNorm = ""; }
+
+    // 우선순위 1) ?api= 쿼리 파라미터
+    if (qNorm){
+      applyBase(qNorm, "query");
+      return;
     }
-  } catch (e){
-    bootBase = readStored();
+
+    // 우선순위 2) dash/endpoint.json → 3) localStorage 폴백
+    endpointLastCheck = Date.now();
+    fetchEndpoint().then(function(v){
+      if (v){
+        applyBase(v, "endpoint");
+        return;
+      }
+      var stored = readStored();
+      if (stored){
+        applyBase(stored, "local");
+        return;
+      }
+      $("connInput").value = "";
+      showEmpty(true);
+      setConnOpen(true);
+      setLive("idle");
+      setConnMsg("자동 주소(endpoint.json)를 불러오지 못했습니다. 아래에 주소를 직접 입력해 연결할 수 있습니다.", "");
+      restartTimer();
+    });
   }
 
-  if (bootBase){
-    applyBase(bootBase);
-  } else {
-    $("connInput").value = "";
-    showEmpty(true);
-    setConnOpen(true);
-    restartTimer();
-  }
+  boot();
 })();
 </script>
 </body>
