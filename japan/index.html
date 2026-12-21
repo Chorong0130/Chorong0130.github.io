@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0c1018">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="일본 포켓">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>일본 여행 포켓</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --ok: #059669;
+    --ok-soft: #ecfdf5;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06);
+    --hdr: 104px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115;
+      --card: #181b21;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #2a2f3a;
+      --accent: #60a5fa;
+      --accent-soft: #17233a;
+      --danger: #f87171;
+      --danger-soft: #2c181b;
+      --ok: #34d399;
+      --ok-soft: #102a22;
+      --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px 0;
+  }
+  .head-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+  .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .dday {
+    flex-shrink: 0;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 5px 10px;
+  }
+  .dday.now { color: #fff; background: var(--accent); }
+  .dday.past { color: var(--muted); background: var(--bg); }
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-top: 8px;
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 1;
+    min-width: 68px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 9px 4px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  main { max-width: 960px; margin: 0 auto; padding: 0 16px 8px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* 공통 칩 줄 */
+  .chips {
+    position: sticky;
+    top: var(--hdr);
+    z-index: 20;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 10px 0 8px;
+    background: var(--bg);
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip i { font-style: normal; font-size: 10.5px; color: var(--muted); font-weight: 500; }
+  .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .chip.active i { color: rgba(255,255,255,0.8); }
+  .chip.today:not(.active) { border-color: var(--accent); color: var(--accent); }
+  .chip.today::after {
+    content: "";
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--accent);
+    margin-left: 2px;
+  }
+  .chip.active.today::after { background: #fff; }
+
+  /* 일정 요약 */
+  .overview {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+    padding: 2px 0 0;
+  }
+  .bar {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .bar > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width .2s; }
+  .hint { font-size: 11px; color: var(--muted); padding: 6px 0 0; word-break: keep-all; }
+  .hint b { color: var(--text); }
+
+  /* 카드 */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .day-card { padding: 0; overflow: hidden; }
+  .day-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 13px 9px;
+    border-bottom: 1px solid var(--border);
+  }
+  .db-l { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+  .db-no {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 5px;
+    padding: 2px 5px;
+  }
+  .db-date { font-size: 14px; font-weight: 700; }
+  .db-r { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  .db-prog {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .db-prog.full { color: var(--ok); }
+  .db-budget {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 7px;
+    padding: 3px 7px;
+    white-space: nowrap;
+  }
+  .db-req { color: var(--danger); }
+  .chev {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    border-radius: 7px;
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+  }
+  .day-sec.collapsed .chev { transform: rotate(-90deg); }
+  .day-sec.collapsed .tl, .day-sec.collapsed .day-notes { display: none; }
+  .day-theme {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 9px 13px 0;
+    word-break: keep-all;
+  }
+
+  .tl { padding: 4px 13px 6px; }
+  .row {
+    display: grid;
+    grid-template-columns: 22px 12px 1fr;
+    gap: 8px;
+    padding: 8px 0;
+  }
+  .tick {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 2px;
+    cursor: pointer;
+  }
+  .tick input {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    background: var(--card);
+    position: relative;
+    cursor: pointer;
+  }
+  .tick input:checked { background: var(--accent); border-color: var(--accent); }
+  .tick input:checked::after {
+    content: "";
+    position: absolute;
+    left: 6px; top: 2px;
+    width: 5px; height: 10px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .rail { position: relative; }
+  .rail::before {
+    content: "";
+    position: absolute;
+    left: 5px; top: -10px; bottom: -10px;
+    width: 1.5px;
+    background: var(--border);
+  }
+  .row:first-child .rail::before { top: 9px; }
+  .row:last-child .rail::before { bottom: auto; height: 12px; }
+  .rail::after {
+    content: "";
+    position: absolute;
+    left: 2px; top: 9px;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+  }
+  .row.done .rail::after { background: var(--ok); border-color: var(--ok); }
+  .body { min-width: 0; }
+  .line { display: grid; grid-template-columns: 44px 1fr; column-gap: 8px; align-items: baseline; }
+  .t {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+  .place { font-size: 14px; font-weight: 600; word-break: keep-all; }
+  .memo { font-size: 12px; color: var(--muted); margin-top: 2px; word-break: keep-all; }
+  .memo b { color: var(--text); font-weight: 600; }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .tag {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--bg);
+    border-radius: 5px;
+    padding: 1px 6px;
+  }
+  .cost {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 5px;
+    padding: 1px 6px;
+  }
+  .cost.req { color: var(--danger); background: var(--danger-soft); }
+  .row.done .place { text-decoration: line-through; }
+  .row.done .t, .row.done .memo, .row.done .tag { opacity: .5; }
+
+  .day-notes { padding: 0 13px 12px; }
+  .note {
+    font-size: 11.5px;
+    color: var(--muted);
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-top: 6px;
+    word-break: keep-all;
+  }
+
+  /* 식단 카드 */
+  .jp-card {
+    border: 2px solid var(--danger);
+    background: var(--danger-soft);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .jp-card.blue { border-color: var(--accent); background: var(--accent-soft); }
+  .jp-label { font-size: 12px; font-weight: 700; color: var(--danger); margin-bottom: 6px; }
+  .jp-card.blue .jp-label { color: var(--accent); }
+  .jp-text {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.45;
+    word-break: keep-all;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .jp-kr { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+  /* 주요 스팟 */
+  .spot-sec { margin-bottom: 6px; }
+  .spot-sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    padding: 12px 2px 8px;
+  }
+  .ssh-no {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .ssh-date { font-size: 14px; font-weight: 700; }
+  .ssh-cnt { margin-left: auto; font-size: 11px; color: var(--muted); }
+  .grid-spots { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 700px) { .grid-spots { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1000px) { .grid-spots { grid-template-columns: repeat(3, 1fr); } }
+  .spot { padding: 12px 13px; margin: 0; }
+  .sp-top { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+  .sp-time {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .spot-cat {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 5px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .spot-name { font-size: 14.5px; font-weight: 700; word-break: keep-all; }
+  .spot-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; word-break: keep-all; }
+  .spot-tip {
+    font-size: 11.5px;
+    color: var(--text);
+    background: var(--bg);
+    border-radius: 7px;
+    padding: 6px 8px;
+    margin-top: 7px;
+    word-break: keep-all;
+  }
+  .spot-link {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .empty { font-size: 13px; color: var(--muted); padding: 20px 0; text-align: center; }
+
+  /* 지출 */
+  .summary-box { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 14px 0 12px; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .stat-k { font-size: 11px; color: var(--muted); }
+  .stat-v { font-family: "JetBrains Mono", monospace; font-size: 16px; font-weight: 700; margin-top: 2px; }
+  .form-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  input, select {
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .exp-day {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0 5px;
+    margin-top: 4px;
+  }
+  .exp-day:first-child { margin-top: 0; border-top: none; }
+  .exp-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 13px;
+  }
+  .exp-item:last-child { border-bottom: none; }
+  .exp-amt { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+  .del-btn {
+    background: none;
+    border: none;
+    color: var(--danger);
+    font-family: inherit;
+    font-size: 11.5px;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .prompt-link {
+    display: block;
+    text-align: center;
+    margin-top: 12px;
+    padding: 11px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .spot-name-h { font-size: 15px; font-weight: 700; margin: 0 0 6px; }
+
+  /* PWA 상태 배지 · 설치 버튼 */
+  .pwa-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+  .pwa-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+  .pwa-badge .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #f59e0b;
+    flex-shrink: 0;
+  }
+  .pwa-badge.ok { color: var(--ok); border-color: var(--ok); background: var(--ok-soft); }
+  .pwa-badge.ok .dot { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18); }
+  .pwa-badge.err { color: var(--muted); }
+  .pwa-badge.err .dot { background: var(--muted); box-shadow: none; }
+  .pwa-install {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 5px 12px;
+    min-height: 32px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pwa-install:active { opacity: 0.8; }
+
+  /* 로컬 전용 메모 */
+  .memo-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .memo-save { font-size: 11.5px; color: var(--ok); font-weight: 700; min-height: 1em; }
+  .memo-box {
+    width: 100%;
+    min-height: 190px;
+    resize: vertical;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-top">
+    <div>
+      <h1>🇯🇵 일본 여행 포켓</h1>
+      <div class="sub">2027.01.08(금)~01.12(화) · 4박 5일 오사카·고베 · 현금 5만 엔 + 카드 · 6102번</div>
+      <div class="pwa-row">
+        <span class="pwa-badge" id="pwaBadge" title="오프라인 저장 상태"><span class="dot"></span><span id="pwaBadgeText">저장 중…</span></span>
+        <button class="pwa-install" id="pwaInstall" type="button" hidden>PWA 설치</button>
+      </div>
+    </div>
+    <div class="dday" id="dday">D—</div>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-tab="days">일정</button>
+    <button class="tab" data-tab="diet">식단 카드</button>
+    <button class="tab" data-tab="spots">주요 스팟</button>
+    <button class="tab" data-tab="spend">지출 기록</button>
+    <button class="tab" data-tab="memo">메모</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 1. 날짜별·시간순 5일 일정 -->
+  <section id="tab-days" class="panel active">
+    <div class="chips" id="dayChips"></div>
+    <div class="overview">
+      <div class="bar"><i id="ovBar"></i></div>
+      <span id="ovText">일정 0/200</span>
+    </div>
+    <div class="hint">날짜 칩을 누르면 그 하루만, <b>전체</b>는 5일을 시간순으로 이어 봅니다 · 오른쪽 <b>⌄</b>로 하루를 접을 수 있어요</div>
+    <div id="dayList" style="margin-top:10px;"></div>
+  </section>
+
+  <!-- 2. 점원에게 보여주는 식단 카드 -->
+  <section id="tab-diet" class="panel">
+    <div class="jp-card" style="margin-top:14px;">
+      <div class="jp-label">스시·회 가게용 (참치·연어·숙성회 제외)</div>
+      <div class="jp-text" id="jpSushi">赤身（マグロ・サーモン）と熟成魚は苦手です。白身魚（たい・ひらめ）やエビ・貝類でお願いします。</div>
+      <div class="jp-kr">붉은 살(참치·연어)과 숙성 생선은 못 먹습니다. 흰살생선(도미·광어)이나 새우·조개류로 부탁드립니다.</div>
+    </div>
+
+    <div class="jp-card">
+      <div class="jp-label">라멘집용 (반숙 계란 빼기)</div>
+      <div class="jp-text" id="jpRamen">味玉・卵抜きでお願いします。</div>
+      <div class="jp-kr">아지타마고(반숙 계란)·계란 빼고 주세요.</div>
+    </div>
+
+    <div class="jp-card">
+      <div class="jp-label">오이·토마토 빼기</div>
+      <div class="jp-text" id="jpVeg">きゅうりとトマト抜きでお願いします。</div>
+      <div class="jp-kr">오이와 토마토는 빼고 주세요.</div>
+    </div>
+
+
+    <div class="jp-card blue">
+      <div class="jp-label">일반 식당 공통 (계란·생선구이·닭가슴살·콩류 제외 / 낫또·두부 OK)</div>
+      <div class="jp-text" id="jpAll">卵・焼き魚・鶏ささみ・豆類（納豆・豆腐は大丈夫です）は苦手です。</div>
+      <div class="jp-kr">계란·생선구이·닭가슴살·콩류(낫또·두부는 괜찮습니다)는 못 먹습니다.</div>
+    </div>
+
+    <div class="card">
+      <div class="spot-name-h">편의점·식당 빠른 체크</div>
+      <div class="spot-meta">• <b>OK</b>: 흰살·새우·관자·오징어·문어 스시, 우동, 돈카츠, 규동, 야키니쿠(소·돼지), 두부, 낫또, 곤부·우메 오니기리</div>
+      <div class="spot-meta">• <b>NG</b>: 참치(마구로), 연어(사케), 숙성(熟成), 계란(오야코동/타코야키/오코노미야키/아지타마고), 생선구이·조림, 닭가슴살(사사미), 에다마메</div>
+    </div>
+  </section>
+
+  <!-- 3. 주요 스팟 (날짜·방문 순서) -->
+  <section id="tab-spots" class="panel">
+    <div class="chips" id="spotChips"></div>
+    <div class="hint">방문 날짜·시간 순서 그대로 묶었습니다 — 카테고리를 걸러도 순서는 유지됩니다.</div>
+    <div id="spotList"></div>
+  </section>
+
+  <!-- 4. 현지 지출 기록 -->
+  <section id="tab-spend" class="panel">
+    <div class="summary-box">
+      <div class="stat">
+        <div class="stat-k">현금 예산 (50,000엔)</div>
+        <div class="stat-v" id="remainYen">50,000엔</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k">남은 현금 원화 환산 (100엔=832원)</div>
+        <div class="stat-v" id="remainKrw">416,000원</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k">누적 지출 (100엔=832원)</div>
+        <div class="stat-v" id="spentYen">0엔</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="spot-name-h">지출 추가</div>
+      <div class="form-row">
+        <select id="expDay"></select>
+        <input id="expName" type="text" placeholder="내역 (예: 우동, 이토야)" style="flex:1; min-width:120px;">
+        <input id="expAmt" type="number" inputmode="numeric" placeholder="엔(¥)" style="width:90px;">
+        <button class="btn-primary" id="addExpBtn">추가</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="spot-name-h">기록된 지출</div>
+      <div id="expList" style="margin-top:6px;"></div>
+      <div class="spot-meta" style="margin-top:10px;">지출 기록은 이 기기에만 저장됩니다. 남은 현금은 100엔=832원으로 환산해 위에 표시합니다.</div>
+    </div>
+  </section>
+
+  <!-- 5. 내 폰에만 저장되는 예약 메모 -->
+  <section id="tab-memo" class="panel">
+    <div class="card" style="margin-top:14px;">
+      <div class="memo-head">
+        <div class="spot-name-h" style="margin:0;">내 폰에만 저장되는 예약 메모</div>
+        <span class="memo-save" id="memoSave"></span>
+      </div>
+      <div class="spot-meta" style="margin:0 0 10px;">서버로 전송되지 않고 이 기기 브라우저(localStorage)에만 저장됩니다. 예약번호·PIN·좌석처럼 필요한 것만 적어 두세요.</div>
+      <textarea class="memo-box" id="memoBox" placeholder="예) 이스타 예약번호·좌석 / 호텔 예약번호·PIN / 기타 메모" spellcheck="false" aria-label="내 폰에만 저장되는 예약 메모"></textarea>
+      <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+        <button class="del-btn" id="memoClear" type="button">메모 지우기</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const DAYS = [{"no":1,"date":"1/8","dow":"금","theme":"입국 · 신세카이 · 스시 (참치·연어 제외)","allow":6920,"req":0,"notes":["도착 17:00에 맞춘 일정입니다. 大興寿司는 21:00에 닫으니 19:50 입장이 마지막 여유입니다.","大興寿司는 <b>현금만</b> 받습니다 — 현금 5만 엔에서 4,000엔쯤 씁니다.","ICOCA는 공항역 개찰 옆 발매기에서 만들고 바로 충전하세요 — 1/8 교통 970엔.","6102번은 도봉등기소가 기점이라 앉을 자리가 넉넉합니다. 11:25차를 놓치면 다음 12:00차는 13:35 도착이라 체크인 여유가 30분 줄어듭니다."],"items":[{"t":"11:00","place":"집 출발 → 도봉등기소","memo":"도보 약 18분(1.1km) 또는 마을버스 · 도봉등기소 맞은편 정류장(10231)에서 6102번을 기다립니다","amt":0,"req":0,"cat":"","label":""},{"t":"11:25","place":"<b>6102번 공항리무진</b> → 인천공항 T1","memo":"도봉등기소 11:25 → T1 <b>13:05</b> · 편도 <b>18,000원</b> 차 안 교통카드 결제 · 좌석 선착순·예매 없음 · 다음 차 12:00 → 13:35","amt":0,"req":0,"cat":"","label":""},{"t":"13:05","place":"인천 T1 도착 · 체크인","memo":"ZE613 15:05 — 2시간 전 · 예약번호는 메일·앱에서 확인","amt":0,"req":0,"cat":"","label":""},{"t":"15:05","place":"이스타 ZE613 출발","memo":"인천 T1 → 간사이 T1 · 1시간 55분 · 기내식 없음 · 위탁 15kg","amt":0,"req":0,"cat":"","label":""},{"t":"17:00","place":"간사이 T1 도착 · 입국심사","memo":"Visit Japan Web QR · 수하물 약 40분 · 현금은 5만 엔 그대로","amt":0,"req":0,"cat":"","label":""},{"t":"17:54","place":"<b>난카이 空港急行(공항급행)</b> → 신이마미야","memo":"공항역 17:54 → 신이마미야 <b>18:46</b> · 10역 · 52분 · <b>970엔</b> · ICOCA는 공항역 개찰 옆 발매기에서 만들어 바로 충전","amt":970,"req":0,"cat":"교통","label":""},{"t":"18:55","place":"아이와 호텔 체크인","memo":"하기노차야 2-1-18 · 흡연 싱글 5㎡ · 1F 대욕장 · 예약번호·PIN은 메일·앱에서 확인 · 체크아웃 09:00","amt":0,"req":0,"cat":"","label":""},{"t":"19:20","place":"신세카이로 이동 (도보 10분)","memo":"동물원앞·쟌쟌요코초 방면","amt":0,"req":0,"cat":"","label":""},{"t":"19:50","place":"저녁 · 大興寿司 本店(다이코스시 본점)","memo":"쟌쟌요코초 · 3貫(3관) 150엔~ · <b>현금만</b> · たまご(계란) 빼고 · 참치·연어·숙성회 대신 たい(도미)·ひらめ(광어)·えび(새우)·いか(오징어)·たこ(문어)·ほたて(관자)","amt":4000,"req":0,"cat":"식사","label":""},{"t":"20:50","place":"츠텐카쿠 · 자누보 산책","memo":"자누보 커피 한 잔","amt":500,"req":0,"cat":"카페","label":""},{"t":"21:10","place":"돈키호테 신세카이 (후리가케)","memo":"생필품 + <b>永谷園(나가타니엔) おとなのふりかけ(오토나노 후리카케) 250엔</b> · 면세 5,000엔 이상이면 여권 · 카드","amt":1450,"req":0,"cat":"쇼핑","label":""},{"t":"21:40","place":"숙소 복귀","memo":"도보 10분","amt":0,"req":0,"cat":"","label":""},{"t":"22:00","place":"대욕장 · 취침","memo":"내일 08:00 기상","amt":0,"req":0,"cat":"","label":""}]},{"no":2,"date":"1/9","dow":"토","theme":"닛폰바시 헤드폰 · 우메다 문구·흑맥주 · 시가 바","allow":8000,"req":0,"notes":["1/9는 ICOCA 개별 승차입니다 — 난카이 왕복 360엔.","e☆이어폰·마루젠·로프트·세계의 맥주박물관은 카드, 점심·Cigar nest는 현금.","Cigar nest는 차지 금액이 공개돼 있지 않아 3,000엔으로 계상했습니다 — 입장 전에 총액을 확인하세요."],"items":[{"t":"08:00","place":"기상 · 아침","memo":"편의점 — 온기 우동·오니기리(곤부·우메), 계란 반찬은 빼고","amt":500,"req":0,"cat":"식사","label":""},{"t":"08:50","place":"<b>난카이 본선</b> 신이마미야 → 난바","memo":"08:50 → 08:53 · 1역 · 3분 · <b>180엔</b> · ICOCA","amt":180,"req":0,"cat":"교통","label":""},{"t":"09:40","place":"닛폰바시 · <b>でんでんタウン(덴덴타운)</b>","memo":"전자상가 거리 · 점포별 11:00~19:00 · 부품·기계식 키보드 구경","amt":0,"req":0,"cat":"","label":""},{"t":"10:30","place":"<b>e☆イヤホン 大阪日本橋本店(e☆이어폰 오사카 닛폰바시 본점)</b>","memo":"日本橋(닛폰바시) 5-9-19 · 11:00~20:00 · 무선 저음 헤드폰 청음 — Soundcore Space One 10,990엔 · JBL LIVE 770NC 13,797엔 · 중고 소니 WH-XB910N 9,100엔 · 면세","amt":0,"req":0,"cat":"쇼핑","label":""},{"t":"12:00","place":"점심 · 麺屋 丈六(멘야 조우로쿠)","memo":"難波千日前(난바 센니치마에)6-16 · 11:30~15:00 · 券売機(켄바이키·발권기) 선불 — 味玉(아지타마·반숙 계란) 버튼 누르지 않기 · 쇼유·주카소바 · 줄 15~30분","amt":1100,"req":0,"cat":"식사","label":""},{"t":"13:15","place":"Namba Loft · Hands Namba","memo":"난바파크스 5F · 11:00~21:00 · 다이어리·스티커·미도리 노트","amt":0,"req":0,"cat":"","label":""},{"t":"14:15","place":"LiLo Coffee Roasters","memo":"西心斎橋(니시신사이바시)1-10-28 · 월 11:00~23:00 · 로컬 로스터리 · 카드","amt":600,"req":0,"cat":"카페","label":""},{"t":"15:30","place":"난바 → 우메다 이동 (JR)","memo":"JR 난바 → 오사카 → 우메다 · 약 20~25분 · <b>240엔</b> · ICOCA","amt":240,"req":0,"cat":"교통","label":""},{"t":"16:00","place":"우메다 · 마루젠 · Umeda Loft","memo":"한신우메다 본점 6F · 10:00~20:00 · 다이어리·펜","amt":0,"req":0,"cat":"","label":""},{"t":"18:30","place":"저녁 · 世界のビール博物館(세계의 맥주 박물관)","memo":"그란프론트 오사카 B1F · 11:00~23:00(L.O.22:00) · 기네스 980엔 · 라이온 1,100엔 · 흑맥주 2잔 2,200엔 · 카드","amt":2200,"req":0,"cat":"식사","label":""},{"t":"21:00","place":"Cigar nest","memo":"道頓堀(도톤보리)2-1-7 3F · 14:00~24:00 · 시가 반입 가능·1인 OK · 차지 미확인 — 입장 전 총액 확인 · 카드 안 되면 현금","amt":3000,"req":0,"cat":"시가","label":""},{"t":"22:30","place":"난카이 난바 → 신이마미야 · 숙소 복귀","memo":"180엔 · 3분","amt":180,"req":0,"cat":"교통","label":""}]},{"no":3,"date":"1/10","dow":"일","theme":"고베 — 경양식 돈까스 · 오션뷰 카페 · 초밥","allow":7280,"req":0,"notes":["JR 고베선 신쾌속은 지상열차라 창가 자리를 잡으면 바다가 보입니다.","グリル一平 元町店(그릴 잇페이 모토마치점)은 카드 가능하지만 터치결제는 안 됩니다 — 카드를 꽂아 주세요.","ときすし는 카드·교통IC 된다고 확인했지만 현금도 챙겨 두세요."],"items":[{"t":"08:00","place":"기상 · 아침","memo":"편의점 — 온기 우동·오니기리(곤부·우메), 계란 반찬은 빼고","amt":500,"req":0,"cat":"식사","label":""},{"t":"09:30","place":"JR 오사카環状線(순환선) 신이마미야 → 오사카","memo":"약 20분 · <b>170엔</b> · ICOCA","amt":170,"req":0,"cat":"교통","label":""},{"t":"10:30","place":"<b>JR 고베선 신쾌속</b> 오사카 → 모토마치","memo":"약 25분 · <b>420엔</b> · 지상열차 창가","amt":420,"req":0,"cat":"교통","label":""},{"t":"11:30","place":"점심 · グリル一平 元町店(그릴 잇페이 모토마치점)","memo":"元町通(모토마치도리)2-3-2 · 화~일 11:00~15:00(L.O.14:30) · 茶美豚のポークカツレツ(차미톤 포크카츠) 1,500 + ライス(밥) 200 = 1,700엔 · 카드(터치 불가)","amt":1700,"req":0,"cat":"식사","label":""},{"t":"13:30","place":"고베 하버랜드 · ニシムラ珈琲 umie(니시무라커피 umie)","memo":"東川崎町(히가시카와사키초)1-7-8 1F · 매일 10:00~20:00 · 항구 쪽 창가 · 노트북·콘센트 · 카드","amt":700,"req":0,"cat":"카페","label":""},{"t":"17:00","place":"JR 고베선 → 오사카 → 난바 복귀","memo":"모토마치 → 오사카 420엔 · 약 25분 → 오사카環状線(순환선) 난바 190엔 · 약 12분","amt":610,"req":0,"cat":"교통","label":""},{"t":"18:30","place":"저녁 · ときすし 本店(토키스시 본점)","memo":"難波千日前(난바 센니치마에)4-21 · 11:00~22:00 · 「お好みで」(오코노미데·원하는 대로) 단품으로 흰살·새우·조개 · 세트엔 참치·연어","amt":2500,"req":0,"cat":"식사","label":""},{"t":"20:00","place":"도톤보리 · 신사이바시 밤 산책","memo":"편의점 야식","amt":500,"req":0,"cat":"식사","label":""},{"t":"21:30","place":"숙소 복귀","memo":"난카이 난바 → 신이마미야 180엔","amt":180,"req":0,"cat":"교통","label":""}]},{"no":4,"date":"1/11","dow":"월","theme":"여유 — 브루클린 로스팅 · 아쿠아이그니스 센슈 온천 · 쇼핑 마무리","allow":6560,"req":0,"notes":["아쿠아이그니스 泉州温泉(센슈 온천)은 평일 900엔 + 수건 300엔 — 16~17시 노을 질 때가 제일 예뻐요.","온천은 카드 된다고 확인했습니다. りんくうタウン(린쿠타운)역에서 도보 약 8분.","1/11 밤 캐리어 패킹 — 기내 10kg·위탁 15kg·액체 100ml 체크를 미리 해 두세요.","현금 5만 엔 중 남은 게 4,000~5,000엔 밑으로 줄면 이 날 세븐일레븐 ATM에서 10,000엔을 뽑을 수 있어요(해외 ATM 수수료 무료 카드, 월 5회 한도)."],"items":[{"t":"09:30","place":"느긋한 기상 · 아침","memo":"편의점","amt":500,"req":0,"cat":"식사","label":""},{"t":"10:30","place":"<b>ブルックリン ロースティング カンパニー 北浜店(브루클린 로스팅 컴퍼니 기타하마점)</b>","memo":"北浜(기타하마) 1-1-9 ハウザー北浜ビル(하우저 기타하마 빌) 1F · 평일 08:00~20:00 · 北浜(기타하마)역 도보 3분 · 강변 테라스 · 카드","amt":600,"req":0,"cat":"카페","label":""},{"t":"12:30","place":"점심 — 우동 · 가츠동","memo":"못 먹은 메뉴 중 골라서 · 계란 토핑 빼고","amt":1200,"req":0,"cat":"식사","label":""},{"t":"14:30","place":"오사카 시내 보충 쇼핑","memo":"기념품·문구·전자상가 — 부피 작은 것만 · 선물·간식","amt":0,"req":0,"cat":"","label":""},{"t":"16:00","place":"난카이선 → りんくうタウン(린쿠타운) (온천)","memo":"난카이 空港急行(공항급행) 직통 약 36분 · <b>780엔</b> · ICOCA","amt":780,"req":0,"cat":"교통","label":""},{"t":"16:40","place":"<b>아쿠아이그니스 泉州温泉(센슈 온천)</b>","memo":"泉佐野市(이즈미사노시)りんくう往来北(린쿠타운 오라이키타)1-23 · 7:00~24:00 · 평일 900엔 + 수건 300엔 · 오사카만·간사이공항 대교·비행기 보이는 노천탕 · 카드","amt":1200,"req":0,"cat":"온천","label":""},{"t":"18:40","place":"난카이선 → 신이마미야 복귀","memo":"약 36분 · <b>780엔</b>","amt":780,"req":0,"cat":"교통","label":""},{"t":"19:30","place":"마지막 밤 저녁","memo":"난바 or 신세카이 · 못 먹은 우동·초밥","amt":1500,"req":0,"cat":"식사","label":""},{"t":"21:00","place":"숙소 복귀 · 캐리어 패킹","memo":"기내 10kg·위탁 15kg·액체 100ml 체크","amt":0,"req":0,"cat":"","label":""},{"t":"22:00","place":"대욕장 · 취침","memo":"내일 06:30 기상","amt":0,"req":0,"cat":"","label":""}]},{"no":5,"date":"1/12","dow":"화","theme":"공항 면세점 · 인천 귀국","allow":3970,"req":0,"notes":["체크아웃 09:00 전인데 07:30에 나옵니다 — 10:00 출발 1시간 반 전에 공항 도착 기준.","T2 22번 홈에서 6102번은 13:00·13:35 — 표는 T2 교통센터 매표소·무인발권기 또는 티머니GO로 미리 사 두세요.","면세점 박스 과자는 이 날 공항에서 사면 돼요(뉴욕 퍼펙트 치즈·슈가버터 샌드 트리·시로이 코이비토)."],"items":[{"t":"06:30","place":"기상 · 짐 마무리","memo":"체크아웃 09:00 전에","amt":0,"req":0,"cat":"","label":""},{"t":"07:30","place":"아이와 호텔 체크아웃 → 신이마미야역","memo":"난카이 공항선 승차","amt":0,"req":0,"cat":"","label":""},{"t":"07:50","place":"<b>난카이 空港急行(공항급행)</b> 신이마미야 → 간사이공항","memo":"약 45분 · <b>970엔</b> · ICOCA","amt":970,"req":0,"cat":"교통","label":""},{"t":"08:40","place":"간사이 T1 도착 · 출국 수속","memo":"에어서울 RS302 10:00 — 1시간 20분 전 · Visit Japan Web QR","amt":0,"req":0,"cat":"","label":""},{"t":"09:00","place":"면세점 · 박스 과자","memo":"뉴욕 퍼펙트 치즈·슈가버터 샌드 트리·시로이 코이비토·도쿄바나나 · 카드","amt":3000,"req":0,"cat":"쇼핑","label":""},{"t":"09:30","place":"탑승구 이동 · 대기","memo":"모바일 탑승권 전체 화면(QR만 잘라낸 이미지는 안 돼요)","amt":0,"req":0,"cat":"","label":""},{"t":"10:00","place":"에어서울 RS302 출발","memo":"간사이 T1 → 인천 T2 · 1시간 55분 · 위탁 15kg+기내 10kg","amt":0,"req":0,"cat":"","label":""},{"t":"11:55","place":"인천 T2 도착 · 입국심사","memo":"수하물 약 45분","amt":0,"req":0,"cat":"","label":""},{"t":"12:30","place":"T2 지하 1층 22번 홈 이동","memo":"6102번 표: T2 교통센터 매표소·무인발권기 또는 티머니GO 사전 발권","amt":0,"req":0,"cat":"","label":""},{"t":"13:00","place":"<b>6102번 공항리무진</b> → 도봉등기소","memo":"13:00 출발(다음 13:35) · 편도 18,000원 교통카드 · 약 110분","amt":0,"req":0,"cat":"","label":""},{"t":"14:50","place":"도봉등기소 도착 → 도보 귀가","memo":"약 18분","amt":0,"req":0,"cat":"","label":""}]}]
+const SPOTS = [{"date":"1/8","time":"19:50","name":"大興寿司 本店(다이코스시 본점)","sub":"신세카이 쟌쟌요코초 · ~21:00 (목 휴무)","cat":"스시","grp":"noodle","tip":"3관 150엔~ · 「たまご抜き」(다마고 누키·계란 빼기) · 참치·연어·숙성 대신 たい·ひらめ·えび·いか·たこ・ほたて","q":"大興寿司 本店 大阪","no":1},{"date":"1/8","time":"20:50","name":"츠텐카쿠 · 자누보 커피","sub":"신세카이 · 전망대 아래 스탠드","cat":"관광","grp":"sight","tip":"자누보 커피 한 잔 들고 주변 골목 산책","q":"通天閣 大阪","no":1},{"date":"1/8","time":"21:10","name":"돈키호테 신세카이 (후리가케)","sub":"신세카이 · 물·수건·세면도구 + おとなのふりかけ(오토나노 후리카케)","cat":"쇼핑","grp":"sight","tip":"永谷園(나가타니엔) おとなのふりかけ(오토나노 후리카케) 약 250엔 — 조미료/후리가케 코너 · 면세 5,000엔 이상이면 여권","q":"ドン・キホーテ 新世界店","no":1},{"date":"1/9","time":"09:40","name":"でんでんタウン(덴덴타운)","sub":"닛폰바시 · 점포별 11:00~19:00","cat":"전자상가","grp":"stationery","tip":"중고PC·부품·기계식 키보드","q":"でんでんタウン 日本橋","no":2},{"date":"1/9","time":"10:30","name":"e☆イヤホン 大阪日本橋本店(e☆이어폰 오사카 닛폰바시 본점)","sub":"日本橋(닛폰바시) 5-9-19 · 11:00~20:00 · 구글 4.3(1,242)","cat":"이어폰","grp":"stationery","tip":"헤드폰 청음 — Soundcore Space One 10,990엔 · JBL LIVE 770NC 13,797엔 · 중고 소니 WH-XB910N 9,100엔 · 면세","q":"eイヤホン 大阪日本橋本店","no":2},{"date":"1/9","time":"12:00","name":"麺屋 丈六(멘야 조우로쿠)","sub":"難波千日前(난바 센니치마에)6-16 · 11:30~15:00 / 18:00~21:00 · 수 휴무","cat":"라멘","grp":"noodle","tip":"券売機(켄바이키·발권기) 선불 — 味玉(아지타마·반숙 계란) 버튼 누르지 않기 · 쇼유·주카소바 · 줄 15~30분","q":"麺屋 丈六 大阪","no":2},{"date":"1/9","time":"13:15","name":"Namba Loft","sub":"난바파크스 5F · 11:00~21:00","cat":"문구","grp":"stationery","tip":"다이어리·스티커","q":"ナンバロフト なんばパークス","no":2},{"date":"1/9","time":"13:45","name":"Hands Namba","sub":"Be namba CITY 남관 2F · 11:00~21:00","cat":"문구","grp":"stationery","tip":"필기구·노트","q":"ハンズ なんば店","no":2},{"date":"1/9","time":"14:15","name":"LiLo Coffee Roasters","sub":"西心斎橋(니시신사이바시)1-10-28 · 월 11:00~23:00 · 구글 4.8","cat":"카페·노트북","grp":"cafe","tip":"로컬 로스터리 · 카운터 콘센트·무료 Wi-Fi · 카드","q":"リロコーヒーロースターズ","no":2},{"date":"1/9","time":"16:00","name":"Umeda Loft","sub":"한신우메다 본점 6F · 10:00~20:00","cat":"문구","grp":"stationery","tip":"Hands 우메다 폐점 대체 · 다이어리·펜","q":"梅田ロフト 阪神梅田","no":2},{"date":"1/9","time":"18:30","name":"世界のビール博物館(세계의 맥주 박물관)","sub":"그란프론트 오사카 B1F · 11:00~23:00(L.O.22:00)","cat":"흑맥주","grp":"smoke","tip":"기네스 스타우트 980엔 · 라이온 1,100엔 · 흑맥주 2잔 2,200엔","q":"世界のビール博物館 大阪","no":2},{"date":"1/9","time":"21:00","name":"Cigar nest","sub":"道頓堀(도톤보리)2-1-7 3F · 14:00~24:00","cat":"시가바","grp":"smoke","tip":"시가 반입 가능·1인 OK · 차지 미확인 — 입장 전 총액 확인","q":"Cigar nest 道頓堀","no":2},{"date":"1/10","time":"11:30","name":"グリル一平 元町店(그릴 잇페이 모토마치점)","sub":"元町通(모토마치도리)2-3-2 젬빌 B1F · 화~일 11:00~15:00(L.O.14:30) · 수 휴무","cat":"양식·포크카츠","grp":"noodle","tip":"茶美豚のポークカツレツ(차미톤 포크카츠) 1,500 + ライス(밥) 200 = 1,700엔 · 세트 대신 단품 · 카드(터치 불가)","q":"グリル一平 元町店 神戸","no":3},{"date":"1/10","time":"13:30","name":"ニシムラ珈琲 umie(니시무라커피 umie) 사우스몰점","sub":"東川崎町(히가시카와사키초)1-7-8 1F · 매일 10:00~20:00 · 구글 4.0","cat":"카페·노트북","grp":"cafe","tip":"하버랜드 항구 쪽 창가 · 노트북 2시간 · 모닝 있음","q":"ニシムラコーヒー ハーバーランドumie","no":3},{"date":"1/10","time":"18:30","name":"ときすし 本店(토키스시 본점)","sub":"難波千日前(난바 센니치마에)4-21 · 11:00~22:00 · 카드·교통IC OK","cat":"스시","grp":"noodle","tip":"「お好みで」(오코노미데·원하는 대로) 단품으로 흰살·새우·조개 · 세트엔 참치·연어","q":"ときすし 本店 難波","no":3},{"date":"1/11","time":"10:30","name":"ブルックリン ロースティング カンパニー 北浜店(브루클린 로스팅 컴퍼니 기타하마점)","sub":"北浜(기타하마) 1-1-9 ハウザー北浜ビル(하우저 기타하마 빌) 1F · 평일 8:00~20:00 · 北浜(기타하마)역 도보 3분","cat":"카페·노트북","grp":"cafe","tip":"강변 테라스 로컬 카페 · 카드","q":"ブルックリン ロースティング カンパニー 北浜店","no":4},{"date":"1/11","time":"16:40","name":"アクアイグニス関西空港 泉州温泉(아쿠아이그니스 간사이공항 센슈 온천)","sub":"泉佐野市(이즈미사노시)りんくう往来北(린쿠타운 오라이키타)1-23 · 7:00~24:00 · りんくうタウン(린쿠타운)역 도보 8분","cat":"온천","grp":"sight","tip":"평일 900엔 + 수건 300엔 · 오사카만·간사이공항 대교·비행기 보이는 노천탕 · 카드","q":"アクアイグニス関西空港 泉州温泉","no":4},{"date":"1/12","time":"09:00","name":"간사이공항 T1 면세점","sub":"출국 수속 뒤 · 뉴욕 퍼펙트 치즈·슈가버터 샌드 트리·시로이 코이비토","cat":"면세","grp":"sight","tip":"박스 과자는 여기서 · 카드","q":"関西国際空港 第1ターミナル 免税店","no":5}]
+const TOTAL_ITEMS = 55;
+
+const won = n => Number(n || 0).toLocaleString('ko-KR');
+const $ = s => document.querySelector(s);
+
+/* ---------- 헤더 높이(칩 고정 위치) ---------- */
+function measureHdr() {
+  const h = document.querySelector('header').offsetHeight;
+  document.documentElement.style.setProperty('--hdr', h + 'px');
+}
+window.addEventListener('resize', measureHdr);
+window.addEventListener('orientationchange', measureHdr);
+window.addEventListener('load', measureHdr);
+measureHdr();
+setTimeout(measureHdr, 300);
+
+/* ---------- D-day / 오늘 ---------- */
+const now = new Date();
+const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const T0 = new Date(2027, 0, 8), T1 = new Date(2027, 0, 12);
+const ddayEl = document.getElementById('dday');
+if (today0 < T0) {
+  ddayEl.textContent = 'D-' + Math.round((T0 - today0) / 86400000);
+} else if (today0 > T1) {
+  ddayEl.textContent = '여행 완료';
+  ddayEl.classList.add('past');
+} else {
+  ddayEl.textContent = '여행 중 D+' + (Math.round((today0 - T0) / 86400000) + 1);
+  ddayEl.classList.add('now');
+}
+const todayNo = (DAYS.find(d => {
+  const p = d.date.split('/').map(Number);
+  return now.getFullYear() === 2027 && now.getMonth() + 1 === p[0] && now.getDate() === p[1];
+}) || {}).no || 0;
+
+/* ---------- 탭 ---------- */
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    window.scrollTo(0, 0);
+  });
+});
+
+/* ---------- 일정: 체크 상태 ---------- */
+const ckKey = (di, j) => `jp_day_${di}_${j}`;
+const isDone = (di, j) => localStorage.getItem(ckKey(di, j)) === '1';
+
+let selDay = todayNo; // 0 = 전체
+
+function renderDayChips() {
+  const box = document.getElementById('dayChips');
+  const list = [{ no: 0, label: '전체' }].concat(DAYS.map(d => ({ no: d.no, label: d.date, dow: d.dow })));
+  box.innerHTML = list.map(x => {
+    const isToday = x.no && x.no === todayNo;
+    const inner = x.no ? `${x.label}<i>${x.dow}</i>` : '전체';
+    return `<button class="chip${x.no === selDay ? ' active' : ''}${isToday ? ' today' : ''}" data-no="${x.no}">${inner}</button>`;
+  }).join('');
+  box.querySelectorAll('.chip').forEach(b => {
+    b.onclick = () => {
+      selDay = Number(b.dataset.no);
+      renderDayChips();
+      applyDayFilter();
+      const target = selDay ? document.getElementById('day-' + selDay) : document.getElementById('dayList');
+      if (target) {
+        const y = target.getBoundingClientRect().top + window.scrollY - document.querySelector('header').offsetHeight - 52;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
+    };
+  });
+}
+
+function applyDayFilter() {
+  document.querySelectorAll('.day-sec').forEach(sec => {
+    sec.hidden = selDay !== 0 && Number(sec.dataset.no) !== selDay;
+  });
+}
+
+function buildDays() {
+  document.getElementById('dayList').innerHTML = DAYS.map((day, di) => {
+    const reqTxt = day.req ? ` <span class="db-req">+필수 ${won(day.req)}엔</span>` : '';
+    const rows = day.items.map((it, j) => {
+      const done = isDone(di, j);
+      const tags = [];
+      if (it.cat) tags.push(`<span class="tag">${it.cat}</span>`);
+      if (it.amt) tags.push(`<span class="cost">¥${won(it.amt)}</span>`);
+      if (it.req) tags.push(`<span class="cost req">필수 ¥${won(it.req)}</span>`);
+      return `<div class="row${done ? ' done' : ''}" data-d="${di}" data-j="${j}">
+        <label class="tick"><input type="checkbox"${done ? ' checked' : ''} aria-label="${it.place}"></label>
+        <div class="rail"></div>
+        <div class="body">
+          <div class="line"><span class="t">${it.t}</span><span class="place">${it.place}</span></div>
+          ${it.memo ? `<div class="memo">${it.memo}</div>` : ''}
+          ${tags.length ? `<div class="tags">${tags.join('')}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    const notes = day.notes.map(n => `<div class="note">💡 ${n}</div>`).join('');
+    return `<section class="day-sec" data-no="${day.no}" id="day-${day.no}">
+      <div class="card day-card">
+        <div class="day-bar">
+          <div class="db-l"><span class="db-no">DAY ${day.no}</span><span class="db-date">${day.date} (${day.dow})</span></div>
+          <div class="db-r">
+            <span class="db-prog" data-prog="${day.no}"></span>
+            <span class="db-budget">${won(day.allow)}엔${reqTxt}</span>
+            <button class="chev" data-no="${day.no}" aria-label="접기">⌄</button>
+          </div>
+        </div>
+        <div class="day-theme">${day.theme}</div>
+        <div class="tl">${rows}</div>
+        <div class="day-notes">${notes}</div>
+      </div>
+    </section>`;
+  }).join('');
+
+  document.querySelectorAll('.tick input').forEach(chk => {
+    chk.addEventListener('change', e => {
+      const row = e.target.closest('.row');
+      const d = row.dataset.d, j = row.dataset.j;
+      const on = e.target.checked;
+      localStorage.setItem(ckKey(d, j), on ? '1' : '0');
+      row.classList.toggle('done', on);
+      updateProgress();
+    });
+  });
+
+  document.querySelectorAll('.chev').forEach(btn => {
+    btn.onclick = () => {
+      const sec = btn.closest('.day-sec');
+      sec.classList.toggle('collapsed');
+    };
+  });
+}
+
+function updateProgress() {
+  let doneAll = 0;
+  DAYS.forEach((day, di) => {
+    const n = day.items.reduce((s, _, j) => s + (isDone(di, j) ? 1 : 0), 0);
+    doneAll += n;
+    const el = document.querySelector(`[data-prog="${day.no}"]`);
+    if (el) {
+      el.textContent = `${n}/${day.items.length}`;
+      el.classList.toggle('full', n === day.items.length);
+    }
+  });
+  document.getElementById('ovText').textContent = `일정 ${won(doneAll)}/${won(TOTAL_ITEMS)} 체크`;
+  document.getElementById('ovBar').style.width = (doneAll / TOTAL_ITEMS * 100).toFixed(1) + '%';
+}
+
+/* ---------- 주요 스팟 ---------- */
+const GROUPS = [
+  { k: 'all', label: '전체' },
+  { k: 'cafe', label: '카페·디지털노마드' },
+  { k: 'noodle', label: '라멘·우동·스시' },
+  { k: 'smoke', label: '흡연·바' },
+  { k: 'stationery', label: '문구·IT' },
+  { k: 'sight', label: '관광·전망' }
+];
+let spotGrp = 'all';
+
+function renderSpotChips() {
+  const box = document.getElementById('spotChips');
+  box.innerHTML = GROUPS.map(g =>
+    `<button class="chip${g.k === spotGrp ? ' active' : ''}" data-g="${g.k}">${g.label}</button>`
+  ).join('');
+  box.querySelectorAll('.chip').forEach(b => {
+    b.onclick = () => { spotGrp = b.dataset.g; renderSpotChips(); renderSpots(); };
+  });
+}
+
+function renderSpots() {
+  const list = SPOTS.filter(s => spotGrp === 'all' || s.grp === spotGrp);
+  const order = [];
+  const map = {};
+  list.forEach(s => {
+    if (!map[s.date]) { map[s.date] = []; order.push(s.date); }
+    map[s.date].push(s);
+  });
+  const html = order.map(date => {
+    const day = DAYS.find(d => d.date === date);
+    return `<section class="spot-sec">
+      <div class="spot-sec-head">
+        <span class="ssh-no">DAY ${day.no}</span>
+        <span class="ssh-date">${date} (${day.dow})</span>
+        <span class="ssh-cnt">${map[date].length}곳</span>
+      </div>
+      <div class="grid-spots">${map[date].map(s => `
+        <div class="card spot">
+          <div class="sp-top"><span class="sp-time">${s.time}</span><span class="spot-cat">${s.cat}</span></div>
+          <div class="spot-name">${s.name}</div>
+          <div class="spot-meta">${s.sub}</div>
+          <div class="spot-tip">💡 ${s.tip}</div>
+          <a class="spot-link" href="https://maps.google.com/?q=${encodeURIComponent(s.q)}" target="_blank" rel="noopener">구글 지도 열기 ↗</a>
+        </div>`).join('')}</div>
+    </section>`;
+  }).join('');
+  document.getElementById('spotList').innerHTML = html || '<div class="empty">이 카테고리 스팟이 없어요.</div>';
+}
+
+/* ---------- 지출 ---------- */
+const BASE_ALLOW = 50000;
+const dayLabel = d => `${d.date}(${d.dow})`;
+
+function getExpenses() {
+  const out = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('jp_exp_')) {
+      try { out.push(Object.assign({ k }, JSON.parse(localStorage.getItem(k)))); } catch (e) {}
+    }
+  }
+  return out;
+}
+
+function renderExpenses() {
+  const list = getExpenses();
+  const total = list.reduce((s, x) => s + Number(x.amt || 0), 0);
+  const rem = BASE_ALLOW - total;
+  document.getElementById('spentYen').textContent = `${won(total)}엔 (${won(Math.round(total * 8.32))}원)`;
+  const remEl = document.getElementById('remainYen');
+  remEl.textContent = `${won(rem)}엔`;
+  remEl.style.color = rem < 0 ? 'var(--danger)' : '';
+  const remKrwEl = document.getElementById('remainKrw');
+  remKrwEl.textContent = `${won(Math.round(rem * 8.32))}원`;
+  remKrwEl.style.color = rem < 0 ? 'var(--danger)' : '';
+
+  const el = document.getElementById('expList');
+  if (!list.length) {
+    el.innerHTML = '<div class="spot-meta">아직 기록된 지출이 없어요.</div>';
+    return;
+  }
+  const orderMap = {};
+  DAYS.forEach((d, i) => { orderMap[dayLabel(d)] = i; });
+  list.sort((a, b) => {
+    const oa = orderMap[a.day] == null ? 99 : orderMap[a.day];
+    const ob = orderMap[b.day] == null ? 99 : orderMap[b.day];
+    return oa - ob || a.ts - b.ts;
+  });
+
+  let html = '';
+  let cur = null;
+  list.forEach(x => {
+    if (x.day !== cur) {
+      if (cur !== null) html += '</div>';
+      const same = list.filter(y => y.day === x.day);
+      const sub = same.reduce((s, y) => s + Number(y.amt || 0), 0);
+      html += `<div class="exp-day"><span>${x.day}</span><span>${won(sub)}엔</span></div><div>`;
+      cur = x.day;
+    }
+    html += `<div class="exp-item">
+      <div>${x.name}</div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="exp-amt">¥${won(x.amt)}</span>
+        <button class="del-btn" data-k="${x.k}">삭제</button>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  el.innerHTML = html;
+  el.querySelectorAll('.del-btn').forEach(b => {
+    b.onclick = () => { localStorage.removeItem(b.dataset.k); renderExpenses(); };
+  });
+}
+
+/* ---------- 시작 ---------- */
+const expSel = document.getElementById('expDay');
+expSel.innerHTML = DAYS.map(d => `<option value="${dayLabel(d)}">${dayLabel(d)}</option>`).join('');
+if (todayNo) expSel.value = dayLabel(DAYS[todayNo - 1]);
+
+document.getElementById('addExpBtn').onclick = () => {
+  const day = expSel.value;
+  const name = document.getElementById('expName').value.trim();
+  const amt = Number(document.getElementById('expAmt').value);
+  if (!name || !amt || amt <= 0) return;
+  const ts = Date.now();
+  localStorage.setItem('jp_exp_' + ts, JSON.stringify({ day, name, amt, ts }));
+  document.getElementById('expName').value = '';
+  document.getElementById('expAmt').value = '';
+  renderExpenses();
+};
+
+renderDayChips();
+buildDays();
+applyDayFilter();
+updateProgress();
+renderSpotChips();
+renderSpots();
+renderExpenses();
+
+/* ---------- PWA: 서비스 워커 · 설치 버튼 · 상태 배지 ---------- */
+(function initPWA() {
+  const badge = document.getElementById('pwaBadge');
+  const badgeText = document.getElementById('pwaBadgeText');
+  const installBtn = document.getElementById('pwaInstall');
+  function setState(cls, text) {
+    badge.classList.remove('ok', 'err');
+    if (cls) badge.classList.add(cls);
+    badgeText.textContent = text;
+  }
+  if (!('serviceWorker' in navigator)) {
+    setState('err', '오프라인 저장 미지원');
+  } else {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function (reg) {
+      function ready() { setState('ok', '오프라인 저장됨'); }
+      if (reg.active) ready();
+      navigator.serviceWorker.ready.then(ready);
+      reg.addEventListener('updatefound', function () {
+        if (!reg.active) setState('', '저장 중…');
+      });
+    }).catch(function () {
+      setState('err', '오프라인 저장 실패');
+    });
+  }
+
+  /* PWA 설치 버튼 — beforeinstallprompt 가 올 때만 표시 */
+  let deferredPrompt = null;
+  const standalone = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  if (standalone) installBtn.hidden = true;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (!standalone) installBtn.hidden = false;
+  });
+  installBtn.addEventListener('click', function () {
+    if (!deferredPrompt) return;
+    const ev = deferredPrompt;
+    deferredPrompt = null;
+    installBtn.hidden = true;
+    ev.prompt();
+    if (ev.userChoice && typeof ev.userChoice.then === 'function') {
+      ev.userChoice.then(function () {}, function () {});
+    }
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    installBtn.hidden = true;
+  });
+
+  /* 내 폰에만 저장되는 예약 메모 (localStorage 전용) */
+  const MEMO_KEY = 'jp_memo_v1';
+  const memoBox = document.getElementById('memoBox');
+  const memoSave = document.getElementById('memoSave');
+  let memoTimer = null;
+  function flashMemo(msg) {
+    memoSave.textContent = msg;
+    clearTimeout(memoTimer);
+    memoTimer = setTimeout(function () { memoSave.textContent = ''; }, 1600);
+  }
+  try { memoBox.value = localStorage.getItem(MEMO_KEY) || ''; } catch (e) {}
+  memoBox.addEventListener('input', function () {
+    try {
+      localStorage.setItem(MEMO_KEY, memoBox.value);
+      flashMemo('저장됨 ✓');
+    } catch (e) {
+      flashMemo('저장 실패');
+    }
+  });
+  document.getElementById('memoClear').onclick = function () {
+    if (!memoBox.value) return;
+    memoBox.value = '';
+    try { localStorage.removeItem(MEMO_KEY); } catch (e) {}
+    flashMemo('지워짐');
+  };
+})();
+</script>
+</body>
+</html>

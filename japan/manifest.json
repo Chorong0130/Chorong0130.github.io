@@ -1,0 +1,27 @@
+{
+  "name": "오사카·고베 4박 5일 포켓",
+  "short_name": "일본 포켓",
+  "description": "2027년 1월 오사카·고베 4박 5일 여행 일정·식단 카드·주요 스팟·지출 기록 (오프라인 지원)",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/japan/",
+  "scope": "/japan/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0c1018",
+  "background_color": "#0c1018",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
