@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>윤수인 (Yoon Suin) — 프로젝트 · 시 · 소개</title>
-<meta name="description" content="윤수인의 개인 공간. 컴퓨터공학을 배우며 직접 만들어 본 프로젝트 7개와 시 8편을 모아 두었습니다.">
+<meta name="description" content="윤수인의 개인 공간. 컴퓨터공학을 배우며 직접 만들어 본 프로젝트 10개와 시 8편을 모아 두었습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
@@ -460,6 +460,22 @@
   }
   .proj-tile:hover .proj-arrow { color: var(--pc, var(--accent)); transform: translate(2px,-2px); }
   .proj-arrow { transition: transform .15s, color .15s; }
+  .proj-links { display: flex; flex-wrap: wrap; gap: 7px; }
+  .proj-links a {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 7px 12px; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: var(--tile);
+    color: var(--fg); font-size: .78rem; font-weight: 500;
+    transition: border-color .15s, color .15s, transform .15s;
+  }
+  .proj-links a.primary {
+    background: var(--pc, var(--accent)); border-color: transparent;
+    color: #fff; font-weight: 700;
+  }
+  [data-theme="dark"] .proj-links a.primary { color: #0b1220; }
+  .proj-links a:hover { border-color: var(--pc, var(--accent)); color: var(--pc, var(--accent)); transform: translateY(-1px); }
+  .proj-links a.primary:hover { filter: brightness(1.05); color: #fff; }
+  [data-theme="dark"] .proj-links a.primary:hover { color: #0b1220; }
 
   /* poetry bento */
   .poem-list {
@@ -632,7 +648,7 @@
     <div class="tile span-2 stat-tile tint-mint">
       <div class="label"><span>MADE</span></div>
       <div>
-        <div class="stat-num c-mint">07</div>
+        <div class="stat-num c-mint">10</div>
         <div class="stat-sub">만들어 본 것</div>
       </div>
     </div>
@@ -675,7 +691,7 @@
   <!-- PROJECTS BENTO -->
   <div class="sec-bar" id="projects">
     <h2><span>01</span> 만든 것들</h2>
-    <small>7 projects on GitHub</small>
+    <small>10 projects · 3 live web</small>
   </div>
   <section class="bento">
 
@@ -768,6 +784,56 @@
         <div class="proj-foot"><span>morsecode-generater</span><span class="proj-arrow">↗</span></div>
       </div>
     </a>
+
+    <article class="tile span-4 proj-tile p-peach link-hover">
+      <div class="proj-head">
+        <div class="label"><span>08 · 인터랙션 웹</span><span class="pill">19+</span></div>
+        <h3>온라인 담타 · 옥상</h3>
+        <p class="proj-desc">Three.js 3D 옥상에서 꾹 눌러 한 모금. 3·5분 담타 타이머와 5분 뒤 사라지는 익명 한 줄 라운지.</p>
+      </div>
+      <div>
+        <ul class="chips" style="margin-bottom:12px;">
+          <li>Three.js</li><li>WebGL</li><li>JavaScript</li><li>Python</li><li>Cloudflare Pages</li>
+        </ul>
+        <div class="proj-links">
+          <a class="primary" href="https://ok-sang.pages.dev/" target="_blank" rel="noopener">라이브 체험 ↗</a>
+          <a href="https://github.com/Chorong0130/ok-sang" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="tile span-4 proj-tile p-amber link-hover">
+      <div class="proj-head">
+        <div class="label"><span>09 · 실시간 게임</span><span class="pill">멀티</span></div>
+        <h3>땡! 5과일 · 할리갈리</h3>
+        <p class="proj-desc">딸기·바나나·라임·자두 56장 정통 덱. AI 봇과 연습하고, 4자리 방 코드로 최대 4명이 실시간 대전.</p>
+      </div>
+      <div>
+        <ul class="chips" style="margin-bottom:12px;">
+          <li>JavaScript</li><li>Python</li><li>Cloudflare Pages</li>
+        </ul>
+        <div class="proj-links">
+          <a class="primary" href="https://bell-five.pages.dev/" target="_blank" rel="noopener">라이브 체험 ↗</a>
+          <a href="https://github.com/Chorong0130/bell-five" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="tile span-4 proj-tile p-lilac link-hover">
+      <div class="proj-head">
+        <div class="label"><span>10 · 연말 웹</span><span class="pill">PWA</span></div>
+        <h3>2027 타임캡슐 · 굿바이 2026</h3>
+        <p class="proj-desc">2027년 1월 1일 0시에 열리는 연말 타임캡슐. 덕담 트리, 공유 카드 PNG, PWA 푸시 알림.</p>
+      </div>
+      <div>
+        <ul class="chips" style="margin-bottom:12px;">
+          <li>JavaScript</li><li>Canvas</li><li>PWA</li><li>Web Push</li><li>Cloudflare Pages</li>
+        </ul>
+        <div class="proj-links">
+          <a class="primary" href="https://goodbye-2026.pages.dev/" target="_blank" rel="noopener">라이브 체험 ↗</a>
+        </div>
+      </div>
+    </article>
   </section>
 
   <!-- LIVE TOOLS BENTO -->
@@ -838,8 +904,8 @@
       <div class="label"><span>다뤄 본 것들</span><span class="pill">취향껏</span></div>
       <div class="skill-group"><span class="k">LANGUAGE</span><ul class="chips"><li>Java</li><li>Kotlin</li><li>Python</li><li>JavaScript</li></ul></div>
       <div class="skill-group"><span class="k">ANDROID</span><ul class="chips"><li>Android SDK</li><li>Jetpack Compose</li><li>Material 3</li><li>CameraX</li></ul></div>
-      <div class="skill-group"><span class="k">WEB · SERVER</span><ul class="chips"><li>HTML · CSS</li><li>React</li><li>Vite</li><li>Node.js</li><li>Express</li></ul></div>
-      <div class="skill-group"><span class="k">DATA · INFRA</span><ul class="chips"><li>MySQL</li><li>BeautifulSoup</li><li>discord.py</li><li>Raspberry Pi</li><li>Gitea</li><li>Git</li><li>Cloudflare Tunnel</li><li>nginx</li></ul></div>
+      <div class="skill-group"><span class="k">WEB · SERVER</span><ul class="chips"><li>HTML · CSS</li><li>Three.js</li><li>React</li><li>Vite</li><li>Node.js</li><li>Express</li></ul></div>
+      <div class="skill-group"><span class="k">DATA · INFRA</span><ul class="chips"><li>MySQL</li><li>BeautifulSoup</li><li>discord.py</li><li>Raspberry Pi</li><li>Gitea</li><li>Git</li><li>Cloudflare Tunnel</li><li>Cloudflare Pages</li><li>nginx</li></ul></div>
     </div>
 
     <a class="tile span-6 link-tile tint-sky link-hover" href="https://github.com/Chorong0130" target="_blank" rel="noopener">
