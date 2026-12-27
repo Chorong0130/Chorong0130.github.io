@@ -520,16 +520,16 @@
   .more-tile > summary:hover { background: color-mix(in srgb, var(--tile-soft) 55%, transparent); }
   .more-tile > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; border-radius: var(--radius); }
   .more-head { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .more-head .label { justify-content: flex-start; gap: 10px; }
   .more-title {
     font-size: 1.14rem;
     font-weight: 700;
     letter-spacing: -.02em;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
   }
   .more-count {
+    display: inline-block;
+    vertical-align: 2px;
+    margin-left: 4px;
     font-family: var(--mono);
     font-size: .72rem;
     font-weight: 500;
