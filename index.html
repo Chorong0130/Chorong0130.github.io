@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>윤수인 (Yoon Suin) — 프로젝트 · 시 · 소개</title>
-<meta name="description" content="윤수인의 개인 공간. 컴퓨터공학을 배우며 직접 만들어 본 프로젝트 11개와 시 8편을 모아 두었습니다.">
+<meta name="description" content="윤수인의 개인 공간. 컴퓨터공학을 배우며 직접 만들어 본 라이브 웹앱 6개와 GitHub 저장소 8개, 시 8편을 모아 두었습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
@@ -28,12 +28,14 @@
     --accent-3: #ff7a66;
     --accent-4: #e8960c;
     --accent-5: #7c6cf0;
+    --accent-6: #d94a92;
     --accent-soft: rgba(47,134,255,.10);
     --sky: #e8f3ff;
     --mint: #e3f8f0;
     --peach: #ffefe7;
     --amber: #fff5da;
     --lilac: #f0edff;
+    --rose: #ffe8f1;
     --shadow: 0 1px 2px rgba(23,43,77,.04), 0 10px 28px rgba(23,43,77,.07);
     --shadow-hover: 0 2px 5px rgba(23,43,77,.05), 0 18px 40px rgba(23,43,77,.13);
     --radius: 24px;
@@ -60,12 +62,14 @@
     --accent-3: #ff9482;
     --accent-4: #ffc457;
     --accent-5: #a79bff;
+    --accent-6: #ff8cc0;
     --accent-soft: rgba(111,180,255,.13);
     --sky: #16283f;
     --mint: #12322a;
     --peach: #39231e;
     --amber: #382e16;
     --lilac: #242044;
+    --rose: #3a1c2c;
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px rgba(0,0,0,.35);
     --shadow-hover: 0 2px 6px rgba(0,0,0,.35), 0 18px 42px rgba(0,0,0,.45);
   }
@@ -177,6 +181,7 @@
   .tint-peach { background: linear-gradient(160deg, var(--peach), var(--tile) 82%); }
   .tint-amber { background: linear-gradient(160deg, var(--amber), var(--tile) 82%); }
   .tint-lilac { background: linear-gradient(160deg, var(--lilac), var(--tile) 82%); }
+  .tint-rose  { background: linear-gradient(160deg, var(--rose), var(--tile) 82%); }
 
   .span-12 { grid-column: span 12; }
   .span-8  { grid-column: span 8; }
@@ -416,6 +421,7 @@
   .proj-tile.p-peach { --pc: var(--accent-3); }
   .proj-tile.p-amber { --pc: var(--accent-4); }
   .proj-tile.p-lilac { --pc: var(--accent-5); }
+  .proj-tile.p-rose  { --pc: var(--accent-6); }
   .proj-head h3 {
     margin: 8px 0 4px;
     font-size: 1.26rem;
@@ -476,6 +482,150 @@
   .proj-links a:hover { border-color: var(--pc, var(--accent)); color: var(--pc, var(--accent)); transform: translateY(-1px); }
   .proj-links a.primary:hover { filter: brightness(1.05); color: #fff; }
   [data-theme="dark"] .proj-links a.primary:hover { color: #0b1220; }
+
+  /* section note */
+  .sec-note {
+    margin: -4px 4px 14px;
+    font-size: .86rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .sec-note strong { color: var(--fg); font-weight: 700; }
+  .sec-note code, .mi-desc code {
+    font-family: var(--mono);
+    font-size: .84em;
+    padding: 1px 5px;
+    border-radius: 6px;
+    background: var(--tile-soft);
+    border: 1px solid var(--line);
+  }
+
+  /* more projects (collapsible <details>) */
+  .more-tile {
+    padding: 0;
+    overflow: hidden;
+    scroll-margin-top: 84px;
+  }
+  .more-tile > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 22px 24px;
+    transition: background .15s;
+  }
+  .more-tile > summary::-webkit-details-marker { display: none; }
+  .more-tile > summary:hover { background: color-mix(in srgb, var(--tile-soft) 55%, transparent); }
+  .more-tile > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; border-radius: var(--radius); }
+  .more-head { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .more-title {
+    font-size: 1.14rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .more-count {
+    font-family: var(--mono);
+    font-size: .72rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #fff;
+    background: var(--accent);
+    border-radius: 999px;
+    padding: 2px 8px;
+  }
+  [data-theme="dark"] .more-count { color: #0b1220; }
+  .more-sub { font-size: .84rem; color: var(--muted); line-height: 1.6; }
+  .more-sub strong { color: var(--fg); font-weight: 700; }
+  .more-toggle {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .8rem;
+    font-weight: 500;
+    color: var(--accent-ink);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 7px 13px;
+    background: var(--tile);
+    white-space: nowrap;
+    transition: border-color .15s, color .15s;
+  }
+  .more-tile > summary:hover .more-toggle { border-color: var(--accent); }
+  .more-toggle .chev { display: inline-block; transition: transform .25s ease; font-size: .7rem; line-height: 1; }
+  .more-tile[open] .more-toggle .chev { transform: rotate(180deg); }
+  .more-toggle .lbl-close { display: none; }
+  .more-tile[open] .more-toggle .lbl-open { display: none; }
+  .more-tile[open] .more-toggle .lbl-close { display: inline; }
+
+  .more-list {
+    list-style: none;
+    margin: 0;
+    padding: 16px 24px 22px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .more-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--tile-soft) 55%, var(--tile));
+    transition: border-color .15s, transform .15s;
+  }
+  .more-item:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+  .mi-head { display: flex; align-items: baseline; gap: 8px; }
+  .mi-head h4 { margin: 0; font-size: .98rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.35; }
+  .mi-no { font-family: var(--mono); font-size: .7rem; color: var(--muted); flex: none; }
+  .mi-desc { margin: 0; font-size: .84rem; color: var(--muted); line-height: 1.65; flex: 1; }
+  .mi-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+  .gh-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    margin-left: auto;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--tile);
+    color: var(--fg);
+    font-family: var(--mono);
+    font-size: .74rem;
+    font-weight: 500;
+    transition: border-color .15s, color .15s, transform .15s;
+  }
+  .gh-link:hover { border-color: var(--accent); color: var(--accent-ink); transform: translateY(-1px); }
+
+  @supports selector(::details-content) {
+    :root { interpolate-size: allow-keywords; }
+    .more-tile::details-content {
+      block-size: 0;
+      overflow: hidden;
+      transition: block-size .3s ease, content-visibility .3s allow-discrete;
+    }
+    .more-tile[open]::details-content { block-size: auto; }
+  }
+  .more-tile[open] .more-list { animation: more-in .28s ease; }
+  @keyframes more-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 700px) {
+    .more-tile summary { padding: 18px; }
+    .more-list { grid-template-columns: 1fr; padding: 14px 16px 16px; }
+    .more-toggle .lbl { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .more-tile::details-content, .more-tile[open] .more-list, .more-toggle .chev { transition: none; animation: none; }
+  }
 
   /* poetry bento */
   .poem-list {
@@ -648,7 +798,7 @@
     <div class="tile span-2 stat-tile tint-mint">
       <div class="label"><span>MADE</span></div>
       <div>
-        <div class="stat-num c-mint">11</div>
+        <div class="stat-num c-mint">14</div>
         <div class="stat-sub">만들어 본 것</div>
       </div>
     </div>
@@ -691,105 +841,19 @@
   <!-- PROJECTS BENTO -->
   <div class="sec-bar" id="projects">
     <h2><span>01</span> 만든 것들</h2>
-    <small>11 projects · 4 live web</small>
+    <small>6 live web · 8 repos</small>
   </div>
+  <p class="sec-note">
+    바로 체험할 수 있는 <strong>라이브 웹앱 6개</strong>는 <strong>데브윤 (dev._.yoon)</strong> 이름으로 만들었어요. 웹에서 바로 체험할 수 없는 <strong>8개 저장소</strong>는 맨 아래 <strong>기타 프로젝트</strong>를 펼쳐 GitHub에서 볼 수 있습니다.
+  </p>
   <section class="bento">
 
-    <a class="tile span-6 proj-tile p-sky tint-sky link-hover" href="https://github.com/Chorong0130/EcoGuard" target="_blank" rel="noopener">
+    <article class="tile span-4 proj-tile p-peach tint-peach link-hover">
       <div class="proj-head">
-        <div class="label"><span>01 · 졸업작품</span><span class="pill hot">PM</span></div>
-        <h3>EcoGuard</h3>
-        <p class="proj-sub">냉난방 에너지 누출 감지 · 자동 차단 시스템</p>
-        <p class="proj-desc">라즈베리파이 센서(PIR 4채널·카메라 YOLO·MPU6050·DHT22)로 재실 여부와 에어컨 가동을 함께 판단해, 누출일 때만 알리고 IR로 차단합니다.</p>
-      </div>
-      <div>
-        <ul class="chips" style="margin-bottom:12px;">
-          <li>Node.js</li><li>Express</li><li>React</li><li>MySQL</li><li>Python</li><li>YOLO</li><li>RPi</li>
-        </ul>
-        <div class="proj-foot"><span>Chorong0130/EcoGuard</span><span class="proj-arrow">↗</span></div>
-      </div>
-    </a>
-
-    <a class="tile span-6 proj-tile p-lilac tint-lilac link-hover" href="https://github.com/Chorong0130/pickle-desk-app" target="_blank" rel="noopener">
-      <div class="proj-head">
-        <div class="label"><span>02 · 개인 프로젝트</span><span class="pill hot">실사용 중</span></div>
-        <h3>Pickle Desk · 피클 관제탑</h3>
-        <p class="proj-sub">폐기된 POS 단말(토스 프론트 1.5)을 되살린 개인 대시보드</p>
-        <p class="proj-desc">리니지OS + Jetpack Compose 5탭 앱과 라즈베리파이4 홈서버로 날씨·일정·이동·돈·CCTV·음악을 한 화면에 모으고, Gitea·Cloudflare 터널로 운영합니다.</p>
-      </div>
-      <div>
-        <ul class="chips" style="margin-bottom:12px;">
-          <li>Kotlin</li><li>Compose</li><li>CameraX</li><li>Python</li><li>RPi4</li><li>Cloudflare</li>
-        </ul>
-        <div class="proj-foot"><span>Chorong0130/pickle-desk-app</span><span class="proj-arrow">↗</span></div>
-      </div>
-    </a>
-
-    <a class="tile span-4 proj-tile p-mint link-hover" href="https://github.com/Chorong0130/SchoolViolencePreventer" target="_blank" rel="noopener">
-      <div class="proj-head">
-        <div class="label"><span>03</span><span class="pill">Android · 교육</span></div>
-        <h3>SchoolViolencePreventer</h3>
-        <p class="proj-desc">분기형 시나리오로 언어·금품·신체·따돌림 네 유형을 경험해 보는 예방 교육 앱.</p>
-      </div>
-      <div>
-        <ul class="chips" style="margin-bottom:12px;"><li>Java</li><li>Android</li><li>Material</li></ul>
-        <div class="proj-foot"><span>SchoolViolencePreventer</span><span class="proj-arrow">↗</span></div>
-      </div>
-    </a>
-
-    <a class="tile span-4 proj-tile p-amber link-hover" href="https://github.com/Chorong0130/lunchmenu" target="_blank" rel="noopener">
-      <div class="proj-head">
-        <div class="label"><span>04</span><span class="pill">Python · Bot</span></div>
-        <h3>lunchmenu</h3>
-        <p class="proj-desc">대진대 학식 페이지를 크롤링해 디스코드에서 <code>!lunch</code>로 이번 주 식단을 띄우는 봇.</p>
-      </div>
-      <div>
-        <ul class="chips" style="margin-bottom:12px;"><li>Python</li><li>discord.py</li><li>BS4</li></ul>
-        <div class="proj-foot"><span>lunchmenu</span><span class="proj-arrow">↗</span></div>
-      </div>
-    </a>
-
-    <a class="tile span-4 proj-tile p-peach link-hover" href="https://github.com/Chorong0130/javametrodroid" target="_blank" rel="noopener">
-      <div class="proj-head">
-        <div class="label"><span>05</span><span class="pill">공공데이터</span></div>
-        <h3>javametrodroid</h3>
-        <p class="proj-desc">서울 열린데이터광장 실시간 지하철 도착 API로 상·하행 정보를 한 화면에 표시.</p>
-      </div>
-      <div>
-        <ul class="chips" style="margin-bottom:12px;"><li>Java</li><li>OkHttp</li><li>Gson</li></ul>
-        <div class="proj-foot"><span>javametrodroid</span><span class="proj-arrow">↗</span></div>
-      </div>
-    </a>
-
-    <a class="tile span-6 proj-tile p-sky link-hover" href="https://github.com/Chorong0130/Occupancy-confirmation-application" target="_blank" rel="noopener">
-      <div class="proj-head">
-        <div class="label"><span>06</span><span class="pill">Android · 키오스크</span></div>
-        <h3>Occupancy confirmation</h3>
-        <p class="proj-desc">연구실 구성원의 재실·회의·강의·외출 상태를 아바타 탭으로 전환하는 문 앞 태블릿용 키오스크 앱.</p>
-      </div>
-      <div>
-        <ul class="chips" style="margin-bottom:12px;"><li>Java</li><li>Android</li><li>ConstraintLayout</li></ul>
-        <div class="proj-foot"><span>Occupancy-confirmation-application</span><span class="proj-arrow">↗</span></div>
-      </div>
-    </a>
-
-    <a class="tile span-6 proj-tile p-mint link-hover" href="https://github.com/Chorong0130/morsecode-generater" target="_blank" rel="noopener">
-      <div class="proj-head">
-        <div class="label"><span>07</span><span class="pill">Python</span></div>
-        <h3>morsecode-generater</h3>
-        <p class="proj-desc">외부 라이브러리 없이 영문 텍스트와 모스 부호를 양방향 변환하는 콘솔 스크립트.</p>
-      </div>
-      <div>
-        <ul class="chips" style="margin-bottom:12px;"><li>Python</li><li>stdlib only</li></ul>
-        <div class="proj-foot"><span>morsecode-generater</span><span class="proj-arrow">↗</span></div>
-      </div>
-    </a>
-
-    <article class="tile span-4 proj-tile p-peach link-hover">
-      <div class="proj-head">
-        <div class="label"><span>08 · 인터랙션 웹</span><span class="pill">19+</span></div>
+        <div class="label"><span>01 · 인터랙션 웹</span><span class="pill">19+</span></div>
         <h3>온라인 담타 · 옥상</h3>
-        <p class="proj-desc">Three.js 3D 옥상에서 꾹 눌러 한 모금. 3·5분 담타 타이머와 5분 뒤 사라지는 익명 한 줄 라운지.</p>
+        <p class="proj-sub">ok-sang · 비대면 담타 타이머</p>
+        <p class="proj-desc">불을 붙이고 꾹 눌러 한 모금, 손을 떼면 연기가 퍼지는 Three.js 3D 옥상. 3·5분 담타 타이머와 5분 뒤 사라지는 익명 한 줄 라운지.</p>
       </div>
       <div>
         <ul class="chips" style="margin-bottom:12px;">
@@ -802,10 +866,11 @@
       </div>
     </article>
 
-    <article class="tile span-4 proj-tile p-amber link-hover">
+    <article class="tile span-4 proj-tile p-amber tint-amber link-hover">
       <div class="proj-head">
-        <div class="label"><span>09 · 실시간 게임</span><span class="pill">멀티</span></div>
+        <div class="label"><span>02 · 실시간 게임</span><span class="pill">멀티</span></div>
         <h3>땡! 5과일 · 할리갈리</h3>
+        <p class="proj-sub">bell-five · 온라인 할리갈리</p>
         <p class="proj-desc">딸기·바나나·라임·자두 56장 정통 덱. AI 봇과 연습하고, 4자리 방 코드로 최대 4명이 실시간 대전.</p>
       </div>
       <div>
@@ -819,11 +884,12 @@
       </div>
     </article>
 
-    <article class="tile span-4 proj-tile p-lilac link-hover">
+    <article class="tile span-4 proj-tile p-lilac tint-lilac link-hover">
       <div class="proj-head">
-        <div class="label"><span>10 · 연말 웹</span><span class="pill">PWA</span></div>
-        <h3>2027 타임캡슐 · 굿바이 2026</h3>
-        <p class="proj-desc">2027년 1월 1일 0시에 열리는 연말 타임캡슐. 덕담 트리, 공유 카드 PNG, PWA 푸시 알림.</p>
+        <div class="label"><span>03 · 연말 웹</span><span class="pill">PWA</span></div>
+        <h3>굿바이 2026 · 웰컴 2027</h3>
+        <p class="proj-sub">goodbye-2026 · 연말 타임캡슐</p>
+        <p class="proj-desc">2027년 1월 1일 0시에 열리는 연말 타임캡슐. 한마디 담기, 1080×1350 공유 카드 PNG, PWA·Web Push 알림.</p>
       </div>
       <div>
         <ul class="chips" style="margin-bottom:12px;">
@@ -836,11 +902,12 @@
       </div>
     </article>
 
-    <article class="tile span-12 proj-tile p-mint link-hover">
+    <article class="tile span-4 proj-tile p-mint tint-mint link-hover">
       <div class="proj-head">
-        <div class="label"><span>11 · 실시간 미터기</span><span class="pill">웹앱</span></div>
+        <div class="label"><span>04 · 실시간 미터기</span><span class="pill">웹앱</span></div>
         <h3>서울 카풀 미터기</h3>
-        <p class="proj-desc">서울시 공식 중형택시 요금 기준(기본·거리·시간 동시병산, 야간 20/40%, 서울시 경계 시계외 20%, 중복할증 최대 60%) 실시간 GPS·데모·빠른 계산기 미터기 웹앱. 영수증 PNG 저장·카톡 정산 문구 복사.</p>
+        <p class="proj-sub">seoul-carpool-meter · 중형택시 요율</p>
+        <p class="proj-desc">서울시 공식 중형택시 요금 기준 미터기. 실주행·시뮬레이션·빠른 계산기 3탭으로 나뉘고, 속도에 맞춰 달리는 네온 말과 서울시 경계 534점 시계외 판정을 담았습니다. 영수증 PNG·정산 문구 복사.</p>
       </div>
       <div>
         <ul class="chips" style="margin-bottom:12px;">
@@ -852,6 +919,129 @@
         </div>
       </div>
     </article>
+
+    <article class="tile span-4 proj-tile p-sky tint-sky link-hover">
+      <div class="proj-head">
+        <div class="label"><span>05 · 음향 모뎀</span><span class="pill">소리 채팅</span></div>
+        <h3>Sound Chat</h3>
+        <p class="proj-sub">sound-chat · 소리 파형으로 주고받는 채팅</p>
+        <p class="proj-desc">서버 없이 소리 파형으로 주고받는 채팅. Web Audio API와 16-MFSK 음향 모뎀만으로 두 기기의 스피커·마이크에서 최대 60자 UTF-8 메시지를 전송합니다.</p>
+      </div>
+      <div>
+        <ul class="chips" style="margin-bottom:12px;">
+          <li>JavaScript</li><li>Web Audio API</li><li>16-MFSK</li><li>Cloudflare Pages</li>
+        </ul>
+        <div class="proj-links">
+          <a class="primary" href="https://sound-chat.pages.dev/" target="_blank" rel="noopener">라이브 체험 ↗</a>
+          <a href="https://github.com/Chorong0130/sound-chat" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="tile span-4 proj-tile p-rose tint-rose link-hover">
+      <div class="proj-head">
+        <div class="label"><span>06 · P2P 파일 전송</span><span class="pill">QR</span></div>
+        <h3>QR Drop</h3>
+        <p class="proj-sub">qr-drop · 서버 저장 없는 P2P</p>
+        <p class="proj-desc">QR 스캔으로 기기끼리 바로 잇는 서버 저장 없는 P2P 파일 전송. WebRTC DataChannel로 사진·영상·문서를 최대 100개·1GB까지 주고받습니다.</p>
+      </div>
+      <div>
+        <ul class="chips" style="margin-bottom:12px;">
+          <li>JavaScript</li><li>WebRTC</li><li>QR</li><li>PeerJS</li><li>Cloudflare Pages</li>
+        </ul>
+        <div class="proj-links">
+          <a class="primary" href="https://qr-drop-p2p.pages.dev/" target="_blank" rel="noopener">라이브 체험 ↗</a>
+          <a href="https://github.com/Chorong0130/qr-drop" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- MORE PROJECTS · 접기/펼치기 드롭다운 (기본 접힘) -->
+    <details class="tile span-12 more-tile">
+      <summary>
+        <span class="more-head">
+          <span class="label"><span>MORE PROJECTS · GITHUB</span><span class="pill">웹 체험 불가</span></span>
+          <span class="more-title">기타 프로젝트 · 앱 / 학교 / 실험실 <span class="more-count">8</span></span>
+          <span class="more-sub">웹에서 바로 체험할 수 없는 프로젝트는 여기에 접어 두었어요. 클릭해서 펼친 뒤 <strong>GitHub ↗</strong> 저장소로 이동하세요.</span>
+        </span>
+        <span class="more-toggle"><span class="lbl lbl-open">펼치기</span><span class="lbl lbl-close">접기</span><span class="chev">▾</span></span>
+      </summary>
+      <ul class="more-list">
+
+        <li class="more-item">
+          <div class="mi-head"><span class="mi-no">01</span><h4>서울 카풀 미터기 Android</h4></div>
+          <p class="mi-desc">서울 중형택시 공식 요금 기준 Android 미터기 앱. Kotlin·Jetpack Compose로 만들었고, 포그라운드 GPS로 주행을 기록하며 속도에 맞춰 네온 말이 달립니다.</p>
+          <div class="mi-foot">
+            <ul class="chips"><li>Kotlin</li><li>Jetpack Compose</li><li>Foreground GPS</li><li>네온 말</li></ul>
+            <a class="gh-link" href="https://github.com/Chorong0130/seoul-carpool-meter-android" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </li>
+
+        <li class="more-item">
+          <div class="mi-head"><span class="mi-no">02</span><h4>Pickle Desk · 피클 관제탑</h4></div>
+          <p class="mi-desc">폐기된 POS 단말(토스 프론트 1.5)을 리니지OS와 Jetpack Compose 5탭 앱으로 되살린 개인 대시보드. 라즈베리파이4 홈서버와 Gitea·Cloudflare 터널로 날씨·일정·이동·돈·CCTV·음악을 한 화면에 모읍니다.</p>
+          <div class="mi-foot">
+            <ul class="chips"><li>Kotlin</li><li>Jetpack Compose</li><li>CameraX</li><li>Python</li><li>RPi4</li><li>Cloudflare</li></ul>
+            <a class="gh-link" href="https://github.com/Chorong0130/pickle-desk-app" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </li>
+
+        <li class="more-item">
+          <div class="mi-head"><span class="mi-no">03</span><h4>EcoGuard</h4></div>
+          <p class="mi-desc">졸업작품 · PM. 냉난방 에너지 누출 감지·자동 차단 시스템. 라즈베리파이 센서(PIR 4채널·카메라 YOLO·MPU6050·DHT22)로 재실 여부와 에어컨 가동을 함께 판단해, 누출일 때만 알리고 IR로 차단합니다.</p>
+          <div class="mi-foot">
+            <ul class="chips"><li>Node.js</li><li>Express</li><li>React</li><li>MySQL</li><li>Python</li><li>YOLO</li><li>RPi</li></ul>
+            <a class="gh-link" href="https://github.com/Chorong0130/EcoGuard" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </li>
+
+        <li class="more-item">
+          <div class="mi-head"><span class="mi-no">04</span><h4>SchoolViolencePreventer</h4></div>
+          <p class="mi-desc">분기형 시나리오로 언어·금품·신체·따돌림 네 유형을 경험해 보는 학교폭력 예방 교육 Android 앱.</p>
+          <div class="mi-foot">
+            <ul class="chips"><li>Java</li><li>Android</li><li>Material</li></ul>
+            <a class="gh-link" href="https://github.com/Chorong0130/SchoolViolencePreventer" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </li>
+
+        <li class="more-item">
+          <div class="mi-head"><span class="mi-no">05</span><h4>lunchmenu</h4></div>
+          <p class="mi-desc">대진대 학식 페이지를 크롤링해 디스코드에서 <code>!lunch</code>로 이번 주 식단을 띄우는 봇.</p>
+          <div class="mi-foot">
+            <ul class="chips"><li>Python</li><li>discord.py</li><li>BeautifulSoup</li></ul>
+            <a class="gh-link" href="https://github.com/Chorong0130/lunchmenu" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </li>
+
+        <li class="more-item">
+          <div class="mi-head"><span class="mi-no">06</span><h4>javametrodroid</h4></div>
+          <p class="mi-desc">서울 열린데이터광장 실시간 지하철 도착 API로 상·하행 정보를 한 화면에 표시하는 Android 앱.</p>
+          <div class="mi-foot">
+            <ul class="chips"><li>Java</li><li>Android</li><li>OkHttp</li><li>Gson</li></ul>
+            <a class="gh-link" href="https://github.com/Chorong0130/javametrodroid" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </li>
+
+        <li class="more-item">
+          <div class="mi-head"><span class="mi-no">07</span><h4>Occupancy confirmation</h4></div>
+          <p class="mi-desc">연구실 구성원의 재실·회의·강의·외출 상태를 아바타 탭으로 전환하는 문 앞 태블릿용 키오스크 앱.</p>
+          <div class="mi-foot">
+            <ul class="chips"><li>Java</li><li>Android</li><li>ConstraintLayout</li></ul>
+            <a class="gh-link" href="https://github.com/Chorong0130/Occupancy-confirmation-application" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </li>
+
+        <li class="more-item">
+          <div class="mi-head"><span class="mi-no">08</span><h4>morsecode-generater</h4></div>
+          <p class="mi-desc">외부 라이브러리 없이 영문 텍스트와 모스 부호를 양방향 변환하는 콘솔 스크립트.</p>
+          <div class="mi-foot">
+            <ul class="chips"><li>Python</li><li>stdlib only</li></ul>
+            <a class="gh-link" href="https://github.com/Chorong0130/morsecode-generater" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </li>
+
+      </ul>
+    </details>
   </section>
 
   <!-- LIVE TOOLS BENTO -->
