@@ -1,5 +1,5 @@
 /* 일본 여행 포켓 — 오프라인 Service Worker */
-const CACHE = 'japan-pocket-v1';
+const CACHE = 'japan-pocket-v2';
 const ASSETS = [
   './',
   './index.html',
