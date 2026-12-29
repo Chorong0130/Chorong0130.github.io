@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex,nofollow">
 <title>실시간 4분할 TV</title>
 <style>
   :root {
@@ -248,12 +249,12 @@
 <script>
 (function () {
   var CHANNELS = [
-    { key: 'ytn', name: 'YTN (24시간 뉴스)', id: 'UChlgI3UHCOnwUGzWzbJ3H5w' },
-    { key: 'yonhap', name: '연합뉴스TV (24시간 뉴스)', id: 'UCTHCOPwqNfZ0uiKOvFyhGwg' },
-    { key: 'kbs', name: 'KBS News', id: 'UCcQTRi69dsVYHN3exePtZ1A' },
-    { key: 'mbc', name: 'MBCNEWS', id: 'UCF4Wxdo3inmxP-Y59wXDsFw' },
-    { key: 'sbs', name: 'SBS 뉴스', id: 'UCkinYTS9IHqOEwR1Sze2JTw' },
-    { key: 'jtbc', name: 'JTBC News', id: 'UCsU-I-vHLiaMfV_ceaYz5rQ' }
+    { key: 'ytn', name: 'YTN (24시간 뉴스)', id: 'UChlgI3UHCOnwUGzWzbJ3H5w', vid: 'aZyD6EPl6KU' },
+    { key: 'yonhap', name: '연합뉴스TV (24시간 뉴스)', id: 'UCTHCOPwqNfZ0uiKOvFyhGwg', vid: '6QZ_qc75ihU' },
+    { key: 'kbs', name: 'KBS 뉴스24 (24시간)', id: 'UCcQTRi69dsVYHN3exePtZ1A', vid: 'ca4zZGtkCFQ' },
+    { key: 'mbc', name: 'MBCNEWS (24시간)', id: 'UCF4Wxdo3inmxP-Y59wXDsFw', vid: 'q9bM12ucTIY' },
+    { key: 'sbs', name: 'SBS 뉴스', id: 'UCkinYTS9IHqOEwR1Sze2JTw', vid: 'wo85Lmk-sfA' },
+    { key: 'jtbc', name: 'JTBC News', id: 'UCsU-I-vHLiaMfV_ceaYz5rQ', vid: '4DQevwvSELg' }
   ];
 
   var DEFAULT_SLOTS = ['ytn', 'yonhap', 'kbs', 'mbc'];
@@ -282,11 +283,14 @@
     return CHANNELS.find(function (c) { return c.key === key; }) || CHANNELS[0];
   }
 
-  function embedUrl(channelId, muted) {
-    return 'https://www.youtube.com/embed/live_stream?channel=' +
-      encodeURIComponent(channelId) +
-      '&autoplay=1&mute=' + (muted ? '1' : '0') +
-      '&playsinline=1&rel=0';
+  function embedUrl(ch, muted) {
+    var origin = (location.protocol === 'http:' || location.protocol === 'https:')
+      ? '&origin=' + encodeURIComponent(location.origin)
+      : '';
+    return 'https://www.youtube.com/embed/' +
+      encodeURIComponent(ch.vid) +
+      '?autoplay=1&mute=' + (muted ? '1' : '0') +
+      '&playsinline=1&rel=0' + origin;
   }
 
   function ytLiveUrl(channelId) {
@@ -324,7 +328,7 @@
     t.select.value = ch.key;
     t.openLink.href = ytLiveUrl(ch.id);
     t.iframe.title = ch.name;
-    t.iframe.src = embedUrl(ch.id, audioSlot !== i);
+    t.iframe.src = embedUrl(ch, audioSlot !== i);
   }
 
   function setAudio(i) {
