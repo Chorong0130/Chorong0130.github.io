@@ -228,9 +228,11 @@
       <span>실시간 4분할 TV</span>
     </div>
     <div class="toolbar">
+      <button type="button" id="preset-ent-btn">예능 4</button>
+      <button type="button" id="preset-news-btn">뉴스 4</button>
       <button type="button" id="layout-btn">4분할 보기</button>
       <button type="button" id="mute-all-btn">전체 음소거</button>
-      <button type="button" id="reload-all-btn">전체 새로고침</button>
+      <button type="button" id="reload-all-btn">새로고침</button>
     </div>
   </header>
 
@@ -249,16 +251,40 @@
 <script>
 (function () {
   var CHANNELS = [
-    { key: 'ytn', name: 'YTN (24시간 뉴스)', id: 'UChlgI3UHCOnwUGzWzbJ3H5w', vid: 'aZyD6EPl6KU' },
-    { key: 'yonhap', name: '연합뉴스TV (24시간 뉴스)', id: 'UCTHCOPwqNfZ0uiKOvFyhGwg', vid: '6QZ_qc75ihU' },
-    { key: 'kbs', name: 'KBS 뉴스24 (24시간)', id: 'UCcQTRi69dsVYHN3exePtZ1A', vid: 'ca4zZGtkCFQ' },
-    { key: 'mbc', name: 'MBCNEWS (24시간)', id: 'UCF4Wxdo3inmxP-Y59wXDsFw', vid: 'q9bM12ucTIY' },
-    { key: 'sbs', name: 'SBS 뉴스', id: 'UCkinYTS9IHqOEwR1Sze2JTw', vid: 'wo85Lmk-sfA' },
-    { key: 'jtbc', name: 'JTBC News', id: 'UCsU-I-vHLiaMfV_ceaYz5rQ', vid: '4DQevwvSELg' }
+    // 예능·시트콤
+    { key: 'runningman', group: '예능·시트콤', name: '런닝맨 (SBS 24h)', url: 'https://www.youtube.com/@SBSRunningMan/streams', vid: 'd8OvbUAxaec' },
+    { key: '2days1night', group: '예능·시트콤', name: '1박 2일 (KBS 24h)', url: 'https://www.youtube.com/@kbsentertain_kkalkkal/streams', vid: 'P8QordVAUyU' },
+    { key: 'tower', group: '예능·시트콤', name: '푸른거탑·황금거탑 (24h)', url: 'https://www.youtube.com/@DiggleClassic/streams', vid: 'H3uur6g_9CA' },
+    { key: 'escape', group: '예능·시트콤', name: '대탈출 (디글 24h)', url: 'https://www.youtube.com/@Diggle/streams', vid: 'yNc5W-Bjpcw' },
+    { key: 'cobig', group: '예능·시트콤', name: '코미디빅리그 (24h)', url: 'https://www.youtube.com/@DiggleClassic/streams', vid: 'GtoH0-xdFw4' },
+    { key: 'live_right', group: '예능·시트콤', name: '똑바로 살아라 (SBS 빽능)', url: 'https://www.youtube.com/@BBACKENT/streams', vid: 'ZQgErmtYeTE' },
+    { key: 'love_n', group: '예능·시트콤', name: '연애의 참견 (KBS Joy)', url: 'https://www.youtube.com/@KBS_Joy/streams', vid: 'LwxpXCPlOmM' },
+    // 라디오·음악
+    { key: 'cultwo', group: '라디오·음악', name: '컬투쇼 웃긴 사연 (24h)', url: 'https://www.youtube.com/@SBS_Radio/streams', vid: 'F6rrT3OHCoU' },
+    { key: 'lofi_asian', group: '라디오·음악', name: 'Lofi Girl · Asian Lofi', url: 'https://www.youtube.com/@LofiGirl/streams', vid: '1Tl2FtV06qo' },
+    { key: 'lofi_jazz', group: '라디오·음악', name: 'Lofi Girl · Jazz Lofi', url: 'https://www.youtube.com/@LofiGirl/streams', vid: 'E2vONfzoyRI' },
+    // 드라마·교양
+    { key: 'animal', group: '드라마·교양', name: 'TV동물농장 (SBS 24h)', url: 'https://www.youtube.com/@SBSANIMAL/streams', vid: 'c5vMJo5-8Wg' },
+    { key: 'giant', group: '드라마·교양', name: '자이언트 (SBS 빽드)', url: 'https://www.youtube.com/@BBACKD/streams', vid: 'l1ivJtlM7gE' },
+    { key: 'kbs_drama', group: '드라마·교양', name: 'KBS 주말드라마 (24h)', url: 'https://www.youtube.com/@KBSdrama/streams', vid: 'Cvuip6DvACs' },
+    { key: 'kbs_hist', group: '드라마·교양', name: 'KBS 대하드라마 (24h)', url: 'https://www.youtube.com/channel/UCn0nlepACCBD6rxj-GUwn5A/streams', vid: '1bROU5AqM8w' },
+    { key: 'history_day', group: '드라마·교양', name: '역사저널 그날 (KBS)', url: 'https://www.youtube.com/@KBSLife/streams', vid: '4Q-yFBS769A' },
+    { key: 'naked_kr', group: '드라마·교양', name: '벌거벗은 한국사 (tvN)', url: 'https://www.youtube.com/@tvNDENT/streams', vid: 'WpvCQaOxA7s' },
+    { key: 'naked_world', group: '드라마·교양', name: '벌거벗은 세계사', url: 'https://www.youtube.com/@sapiens_studio/streams', vid: 'b5UeAVqz4cI' },
+    // 뉴스·경제
+    { key: 'ytn', group: '뉴스·경제', name: 'YTN (24시간 뉴스)', url: 'https://www.youtube.com/channel/UChlgI3UHCOnwUGzWzbJ3H5w/live', vid: 'aZyD6EPl6KU' },
+    { key: 'yonhap', group: '뉴스·경제', name: '연합뉴스TV (24시간 뉴스)', url: 'https://www.youtube.com/channel/UCTHCOPwqNfZ0uiKOvFyhGwg/live', vid: '6QZ_qc75ihU' },
+    { key: 'kbs', group: '뉴스·경제', name: 'KBS 뉴스24 (24시간)', url: 'https://www.youtube.com/channel/UCcQTRi69dsVYHN3exePtZ1A/live', vid: 'ca4zZGtkCFQ' },
+    { key: 'mbc', group: '뉴스·경제', name: 'MBCNEWS (24시간)', url: 'https://www.youtube.com/channel/UCF4Wxdo3inmxP-Y59wXDsFw/live', vid: 'q9bM12ucTIY' },
+    { key: 'sbs', group: '뉴스·경제', name: 'SBS 뉴스', url: 'https://www.youtube.com/channel/UCkinYTS9IHqOEwR1Sze2JTw/live', vid: 'wo85Lmk-sfA' },
+    { key: 'jtbc', group: '뉴스·경제', name: 'JTBC News', url: 'https://www.youtube.com/channel/UCsU-I-vHLiaMfV_ceaYz5rQ/live', vid: '4DQevwvSELg' },
+    { key: 'hkwow', group: '뉴스·경제', name: '한국경제TV (24시간)', url: 'https://www.youtube.com/@hkwowtv/streams', vid: 'VlaCnp1fxI8' }
   ];
 
-  var DEFAULT_SLOTS = ['ytn', 'yonhap', 'kbs', 'mbc'];
-  var STORAGE_KEY = 'quad_tv_slots_v1';
+  var DEFAULT_SLOTS = ['runningman', '2days1night', 'cultwo', 'ytn'];
+  var PRESET_ENT = ['runningman', '2days1night', 'tower', 'cultwo'];
+  var PRESET_NEWS = ['ytn', 'yonhap', 'kbs', 'mbc'];
+  var STORAGE_KEY = 'quad_tv_slots_v2';
 
   function loadSlots() {
     try {
@@ -293,8 +319,8 @@
       '&playsinline=1&rel=0' + origin;
   }
 
-  function ytLiveUrl(channelId) {
-    return 'https://www.youtube.com/channel/' + encodeURIComponent(channelId) + '/live';
+  function ytLiveUrl(ch) {
+    return ch.url;
   }
 
   var slots = loadSlots();
@@ -302,6 +328,8 @@
   var focusedSlot = -1; // -1 = 4-split
 
   var grid = document.getElementById('grid');
+  var presetEntBtn = document.getElementById('preset-ent-btn');
+  var presetNewsBtn = document.getElementById('preset-news-btn');
   var layoutBtn = document.getElementById('layout-btn');
   var muteAllBtn = document.getElementById('mute-all-btn');
   var reloadAllBtn = document.getElementById('reload-all-btn');
@@ -326,7 +354,7 @@
     var ch = getChannel(slots[i]);
     var t = tiles[i];
     t.select.value = ch.key;
-    t.openLink.href = ytLiveUrl(ch.id);
+    t.openLink.href = ytLiveUrl(ch);
     t.iframe.title = ch.name;
     t.iframe.src = embedUrl(ch, audioSlot !== i);
   }
@@ -353,11 +381,19 @@
 
         var select = document.createElement('select');
         select.setAttribute('aria-label', '화면 ' + (idx + 1) + ' 채널 선택');
+        var groupMap = {};
         CHANNELS.forEach(function (c) {
+          var g = groupMap[c.group];
+          if (!g) {
+            g = document.createElement('optgroup');
+            g.label = c.group;
+            groupMap[c.group] = g;
+            select.appendChild(g);
+          }
           var opt = document.createElement('option');
           opt.value = c.key;
           opt.textContent = c.name;
-          select.appendChild(opt);
+          g.appendChild(opt);
         });
         select.addEventListener('change', function () {
           slots[idx] = select.value;
@@ -407,6 +443,17 @@
     }
     updateUI();
   }
+
+  function applyPreset(arr) {
+    slots = arr.slice();
+    saveSlots();
+    for (var i = 0; i < 4; i++) loadTileStream(i);
+    focusedSlot = -1;
+    updateUI();
+  }
+
+  presetEntBtn.addEventListener('click', function () { applyPreset(PRESET_ENT); });
+  presetNewsBtn.addEventListener('click', function () { applyPreset(PRESET_NEWS); });
 
   layoutBtn.addEventListener('click', function () {
     focusedSlot = -1;
