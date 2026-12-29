@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>실시간 4분할 TV</title>
+<style>
+  :root {
+    --bg: #0B0D12;
+    --bar: #12161E;
+    --card: #151A24;
+    --line: rgba(255, 255, 255, 0.09);
+    --text: #F4F6FA;
+    --quiet: #A5ADBC;
+    --accent: #3B82F6;
+    --live: #EF4444;
+    --gap: 6px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    overflow: hidden;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--bar);
+    border-bottom: 1px solid var(--line);
+    flex-shrink: 0;
+    min-height: 48px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--live);
+    flex-shrink: 0;
+  }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .toolbar::-webkit-scrollbar { display: none; }
+  button, select {
+    font-family: inherit;
+    color: var(--text);
+    background: #1D2330;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    height: 32px;
+    padding: 0 10px;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:active { opacity: 0.78; }
+  button.primary {
+    background: var(--accent);
+    border-color: transparent;
+    color: #fff;
+  }
+  button.active {
+    background: #F4F6FA;
+    color: #0B0D12;
+    border-color: transparent;
+  }
+
+  .grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+    padding: var(--gap);
+  }
+  .grid.single {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .grid.single .tile:not(.focused) {
+    display: none;
+  }
+
+  .tile {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .tile.audio-on {
+    border-color: var(--accent);
+  }
+  .tile-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 7px;
+    background: rgba(0, 0, 0, 0.35);
+    border-bottom: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+  .tile-head select {
+    flex: 1;
+    min-width: 0;
+    height: 28px;
+    padding: 0 6px;
+    font-size: 12px;
+    background: #0F131B;
+  }
+  .tile-head button, .tile-head a.icon-btn {
+    height: 28px;
+    padding: 0 8px;
+    font-size: 11px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: var(--text);
+    background: #1D2330;
+    border: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+  .tile-head button.sound-on {
+    background: var(--accent);
+    border-color: transparent;
+    color: #fff;
+  }
+  .player-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    background: #000;
+  }
+  .player-wrap iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 12px;
+    background: var(--bar);
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+    color: var(--quiet);
+    flex-shrink: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  footer::-webkit-scrollbar { display: none; }
+  .foot-links {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .foot-links a {
+    color: var(--text);
+    text-decoration: none;
+    opacity: 0.85;
+  }
+  .foot-links a:hover { opacity: 1; text-decoration: underline; }
+
+  @media (max-width: 720px) and (orientation: portrait) {
+    html, body { overflow: auto; height: auto; min-height: 100dvh; }
+    body { display: flex; flex-direction: column; }
+    .grid {
+      flex: none;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+    }
+    .grid .tile {
+      height: auto;
+    }
+    .player-wrap {
+      aspect-ratio: 16 / 9;
+      flex: none;
+    }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="dot" aria-hidden="true"></span>
+      <span>실시간 4분할 TV</span>
+    </div>
+    <div class="toolbar">
+      <button type="button" id="layout-btn">4분할 보기</button>
+      <button type="button" id="mute-all-btn">전체 음소거</button>
+      <button type="button" id="reload-all-btn">전체 새로고침</button>
+    </div>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    <span>유튜브 공식 라이브 2×2 · 방송이 안 뜨면 우측 ↗ 버튼으로 원본 열기 (정차·실내 전용)</span>
+    <div class="foot-links">
+      <a href="https://onair.kbs.co.kr/" target="_blank" rel="noopener noreferrer">KBS 온에어</a>
+      <a href="https://onair.imbc.com/" target="_blank" rel="noopener noreferrer">MBC</a>
+      <a href="https://www.sbs.co.kr/live" target="_blank" rel="noopener noreferrer">SBS</a>
+      <a href="https://www.ebs.co.kr/onair" target="_blank" rel="noopener noreferrer">EBS</a>
+    </div>
+  </footer>
+
+<script>
+(function () {
+  var CHANNELS = [
+    { key: 'ytn', name: 'YTN (24시간 뉴스)', id: 'UChlgI3UHCOnwUGzWzbJ3H5w' },
+    { key: 'yonhap', name: '연합뉴스TV (24시간 뉴스)', id: 'UCTHCOPwqNfZ0uiKOvFyhGwg' },
+    { key: 'kbs', name: 'KBS News', id: 'UCcQTRi69dsVYHN3exePtZ1A' },
+    { key: 'mbc', name: 'MBCNEWS', id: 'UCF4Wxdo3inmxP-Y59wXDsFw' },
+    { key: 'sbs', name: 'SBS 뉴스', id: 'UCkinYTS9IHqOEwR1Sze2JTw' },
+    { key: 'jtbc', name: 'JTBC News', id: 'UCsU-I-vHLiaMfV_ceaYz5rQ' }
+  ];
+
+  var DEFAULT_SLOTS = ['ytn', 'yonhap', 'kbs', 'mbc'];
+  var STORAGE_KEY = 'quad_tv_slots_v1';
+
+  function loadSlots() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length === 4) {
+          return arr.map(function (k, idx) {
+            return CHANNELS.some(function (c) { return c.key === k; }) ? k : DEFAULT_SLOTS[idx];
+          });
+        }
+      }
+    } catch (e) {}
+    return DEFAULT_SLOTS.slice();
+  }
+
+  function saveSlots() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(slots)); } catch (e) {}
+  }
+
+  function getChannel(key) {
+    return CHANNELS.find(function (c) { return c.key === key; }) || CHANNELS[0];
+  }
+
+  function embedUrl(channelId, muted) {
+    return 'https://www.youtube.com/embed/live_stream?channel=' +
+      encodeURIComponent(channelId) +
+      '&autoplay=1&mute=' + (muted ? '1' : '0') +
+      '&playsinline=1&rel=0';
+  }
+
+  function ytLiveUrl(channelId) {
+    return 'https://www.youtube.com/channel/' + encodeURIComponent(channelId) + '/live';
+  }
+
+  var slots = loadSlots();
+  var audioSlot = -1; // -1 = all muted
+  var focusedSlot = -1; // -1 = 4-split
+
+  var grid = document.getElementById('grid');
+  var layoutBtn = document.getElementById('layout-btn');
+  var muteAllBtn = document.getElementById('mute-all-btn');
+  var reloadAllBtn = document.getElementById('reload-all-btn');
+
+  var tiles = [];
+
+  function updateUI() {
+    grid.classList.toggle('single', focusedSlot !== -1);
+    layoutBtn.textContent = focusedSlot !== -1 ? '4분할로 복귀' : '4분할 보기';
+    layoutBtn.classList.toggle('primary', focusedSlot !== -1);
+
+    tiles.forEach(function (t, i) {
+      t.el.classList.toggle('focused', focusedSlot === i);
+      t.el.classList.toggle('audio-on', audioSlot === i);
+      t.soundBtn.textContent = audioSlot === i ? '소리 ON' : '소리';
+      t.soundBtn.classList.toggle('sound-on', audioSlot === i);
+      t.expandBtn.textContent = focusedSlot === i ? '축소' : '확대';
+    });
+  }
+
+  function loadTileStream(i) {
+    var ch = getChannel(slots[i]);
+    var t = tiles[i];
+    t.select.value = ch.key;
+    t.openLink.href = ytLiveUrl(ch.id);
+    t.iframe.title = ch.name;
+    t.iframe.src = embedUrl(ch.id, audioSlot !== i);
+  }
+
+  function setAudio(i) {
+    var prev = audioSlot;
+    audioSlot = (audioSlot === i) ? -1 : i;
+    if (prev !== -1 && prev !== audioSlot) loadTileStream(prev);
+    if (audioSlot !== -1) loadTileStream(audioSlot);
+    else if (prev === i) loadTileStream(i);
+    updateUI();
+  }
+
+  function build() {
+    grid.innerHTML = '';
+    tiles = [];
+    for (var i = 0; i < 4; i++) {
+      (function (idx) {
+        var el = document.createElement('section');
+        el.className = 'tile';
+
+        var head = document.createElement('div');
+        head.className = 'tile-head';
+
+        var select = document.createElement('select');
+        select.setAttribute('aria-label', '화면 ' + (idx + 1) + ' 채널 선택');
+        CHANNELS.forEach(function (c) {
+          var opt = document.createElement('option');
+          opt.value = c.key;
+          opt.textContent = c.name;
+          select.appendChild(opt);
+        });
+        select.addEventListener('change', function () {
+          slots[idx] = select.value;
+          saveSlots();
+          loadTileStream(idx);
+        });
+
+        var soundBtn = document.createElement('button');
+        soundBtn.type = 'button';
+        soundBtn.addEventListener('click', function () { setAudio(idx); });
+
+        var expandBtn = document.createElement('button');
+        expandBtn.type = 'button';
+        expandBtn.addEventListener('click', function () {
+          focusedSlot = (focusedSlot === idx) ? -1 : idx;
+          updateUI();
+        });
+
+        var openLink = document.createElement('a');
+        openLink.className = 'icon-btn';
+        openLink.target = '_blank';
+        openLink.rel = 'noopener noreferrer';
+        openLink.title = '유튜브에서 열기';
+        openLink.textContent = '↗';
+
+        head.appendChild(select);
+        head.appendChild(soundBtn);
+        head.appendChild(expandBtn);
+        head.appendChild(openLink);
+
+        var wrap = document.createElement('div');
+        wrap.className = 'player-wrap';
+
+        var iframe = document.createElement('iframe');
+        iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+        iframe.setAttribute('allowfullscreen', '');
+        wrap.appendChild(iframe);
+
+        el.appendChild(head);
+        el.appendChild(wrap);
+        grid.appendChild(el);
+
+        tiles.push({ el: el, select: select, soundBtn: soundBtn, expandBtn: expandBtn, openLink: openLink, iframe: iframe });
+        loadTileStream(idx);
+      })(i);
+    }
+    updateUI();
+  }
+
+  layoutBtn.addEventListener('click', function () {
+    focusedSlot = -1;
+    updateUI();
+  });
+
+  muteAllBtn.addEventListener('click', function () {
+    if (audioSlot !== -1) {
+      var prev = audioSlot;
+      audioSlot = -1;
+      loadTileStream(prev);
+      updateUI();
+    }
+  });
+
+  reloadAllBtn.addEventListener('click', function () {
+    for (var i = 0; i < 4; i++) loadTileStream(i);
+  });
+
+  build();
+})();
+</script>
+</body>
+</html>
