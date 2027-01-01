@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1018">
+<meta name="robots" content="noindex">
+<title>서울 신호등 HUD — 연결 중</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚦</text></svg>">
+<style>
+  html,body{margin:0;height:100%;background:#0c1018;color:#e7edf7;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",Roboto,sans-serif}
+  .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+  .lamp{display:inline-flex;gap:8px;margin-bottom:18px}
+  .lamp i{width:16px;height:16px;border-radius:50%;background:#1c2433;display:block}
+  .lamp i.on{background:#ef4444;box-shadow:0 0 14px #ef4444}
+  h1{font-size:17px;font-weight:600;margin:0 0 6px}
+  p{margin:0;color:#8b98ad;font-size:13.5px;line-height:1.55}
+  a{color:#34d399}
+  .sub{margin-top:14px;font-size:12.5px}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="lamp" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+    <h1 id="title">서울 신호등 HUD로 이동 중…</h1>
+    <p id="desc">라파4가 알려 주는 지금 주소를 찾고 있어요.</p>
+    <p class="sub" id="alt" hidden><a id="retry" href="#">다시 시도</a> · <a href="https://github.com/Chorong0130/seoul-signal-hud">GitHub 저장소</a></p>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  // 라파4 홈서버의 quick tunnel 주소는 재부팅 때마다 바뀐다.
+  // 1분마다 도는 sync_endpoints.py 가 dash/signal-endpoint.json 에 최신 주소를 올려 두므로,
+  // 이 고정 주소는 그 파일을 읽어 바로 넘어간다.
+  var ENDPOINT = "https://chorong0130.github.io/dash/signal-endpoint.json";
+  var title = document.getElementById("title");
+  var desc = document.getElementById("desc");
+  var alt = document.getElementById("alt");
+
+  function go() {
+    alt.hidden = true;
+    title.textContent = "서울 신호등 HUD로 이동 중…";
+    desc.textContent = "라파4가 알려 주는 지금 주소를 찾고 있어요.";
+    fetch(ENDPOINT + "?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r && r.ok ? r.json() : null; })
+      .then(function (d) {
+        var u = d && typeof d.api === "string" ? d.api.replace(/\/+$/, "") : "";
+        if (/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/i.test(u)) {
+          location.replace(u + "/");
+          return;
+        }
+        throw new Error("no url");
+      })
+      .catch(function () {
+        title.textContent = "지금은 연결할 수 없어요";
+        desc.textContent = "라파4가 꺼져 있거나 잠깐 주소를 바꾸는 중이에요. 조금 뒤에 다시 열어 주세요.";
+        alt.hidden = false;
+      });
+  }
+  document.getElementById("retry").addEventListener("click", function (e) { e.preventDefault(); go(); });
+  go();
+})();
+</script>
+</body>
+</html>
